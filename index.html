@@ -4,24 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>玩一次完整的團購</title>
-<meta name="description" content="挑一個身份，用三分鐘走完一檔團。免登入，全部是示範資料。">
+<meta name="description" content="挑一個身份，用五分鐘走完一檔團。免登入，全部是示範資料。">
 <meta name="robots" content="noindex">
 <meta property="og:title" content="玩一次完整的團購">
-<meta property="og:description" content="挑一個身份，用三分鐘走完一檔團。免登入，全部是示範資料。">
+<meta property="og:description" content="挑一個身份，用五分鐘走完一檔團。免登入，全部是示範資料。">
 <meta property="og:image" content="https://tsaokai1130.github.io/groupbuy-demo/img/ribs2.jpg">
 <meta name="theme-color" content="#1d3a30">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231d3a30'/%3E%3Cpath d='M17 25h30l3 24H14z' fill='%23f3c677'/%3E%3Cpath d='M24 30v-7a8 8 0 0 1 16 0v7' fill='none' stroke='%23fff8ea' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body data-at="welcome">
 <main id="welcome">
   <div class="pic" role="img" aria-label="一整片烤得金黃的香草豬肋排"></div>
   <div class="intro">
     <h1>從開團，<br>一路玩到開飯</h1>
-    <p>團購系統試玩，全部是假的，放心按。<br>不用登入，大概三分鐘。</p>
+    <p>團購系統試玩，全部是假的，放心按。<br>三樣菜、三位團主，有人取消、有人沒付錢，貨還會不夠。不用登入，大概五分鐘。</p>
     <button id="resume" class="btn" hidden>接著剛才的玩</button>
     <p id="fresh" hidden>或是選一個身份，從頭玩：</p>
     <div id="pick"></div>
@@ -73,28 +73,24 @@
     <button id="share" class="btn">傳給朋友也試試</button>
     <h2>還想玩？</h2>
     <div class="replay">
-      <button data-new="cust/ok">當顧客</button><button data-new="host/ok">當團主</button><button data-new="hq/ok">當總部</button><button data-new="sup/ok">當供應商</button>
-      <button class="wide" data-new="hq/short">當總部，遇到貨不夠<small>供應商少給兩片，看系統怎麼分</small></button>
-      <button class="wide" data-new="hq/unpaid">當總部，遇到有人沒付錢<small>少一片的錢，你怎麼決定？</small></button>
+      <button data-new="cust">當顧客</button><button data-new="host">當團主</button><button data-new="hq">當總部</button><button data-new="sup">當供應商</button>
     </div>
   </div>
 </main>
 
-<div id="again" hidden role="dialog" aria-modal="true" aria-label="換個玩法">
+<div id="again" hidden role="dialog" aria-modal="true" aria-label="換個身份再玩">
   <button class="veil" data-close aria-label="關閉"></button>
   <div class="panel">
-    <h2 tabindex="-1">換個玩法</h2>
+    <h2 tabindex="-1">換個身份再玩</h2>
     <div class="replay">
-      <button data-new="cust/ok">當顧客</button><button data-new="host/ok">當團主</button><button data-new="hq/ok">當總部</button><button data-new="sup/ok">當供應商</button>
-      <button class="wide" data-new="hq/short">當總部，遇到貨不夠<small>供應商少給兩片，看系統怎麼分</small></button>
-      <button class="wide" data-new="hq/unpaid">當總部，遇到有人沒付錢<small>少一片的錢，你怎麼決定？</small></button>
+      <button data-new="cust">當顧客</button><button data-new="host">當團主</button><button data-new="hq">當總部</button><button data-new="sup">當供應商</button>
     </div>
     <button class="alt" data-close>先不要</button>
   </div>
 </div>
 <div id="toast" role="status"></div>
-<script src="engine.js?v=2"></script>
-<script src="views.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="engine.js?v=3"></script>
+<script src="views.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

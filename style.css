@@ -1,6 +1,6 @@
 /* 外框：夜晚廚房的深綠。系統畫面：餐桌紙的米白。四種身份各一個顏色。 */
 :root {
-  --ribs: url(img/ribs.jpg); --ribs2: url(img/ribs2.jpg);
+  --ribs: url(img/ribs.jpg); --ribs2: url(img/ribs2.jpg); --chicken: url(img/chicken.jpg); --shumai: url(img/shumai.jpg);
   --night: #1d3a30; --night2: #15291f; --glow: #f3c677; --mist: #cfdcd2;
   --paper: #fffaf0; --ink: #2b231c; --soft: #6a5d50; --line: #e8dcc8; --wash: #f7edda;
   --role: #a5382f; --tint: #fbe9e1;
@@ -226,3 +226,22 @@ details { margin-top: 22px; } summary { min-height: 48px; display: flex; align-i
 @media (max-height: 700px) { .chat.full { padding: 12px 16px; } .chat.full .msg .photo { aspect-ratio: 2.6/1; } .chat.full > .msg.text:has(+ .card) { display: none; } }
 @media (max-height: 580px) { .chat.full .msg .photo { aspect-ratio: 5.4/1; } .msg p { line-height: 1.45; } }
 #legs .now { background: none; margin: 0; padding: 5px 0; }
+
+/* 三樣商品 */
+.trio { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 3px; border-radius: 12px; overflow: hidden; margin-top: 10px; }
+.trio .photo, .msg .trio .photo { border-radius: 0; aspect-ratio: auto; height: 104px; }
+.photo.xs { width: 58px; aspect-ratio: 1; flex: none; border-radius: 12px; }
+.lns { margin-top: 6px; } .lns li { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); } .lns li > div:nth-child(2) { flex: 1; min-width: 0; }
+.lns li > div > b { display: block; font-weight: 600; line-height: 1.35; } .lns small { display: block; font-size: 15px; line-height: 1.45; color: var(--soft); } .lns em { font-style: normal; color: #9a4a00; font-weight: 600; }
+.lns strong { font: 400 28px/1.1 var(--head); color: var(--role); text-align: right; white-space: nowrap; } .lns strong i { font: 16px var(--text); color: var(--ink); margin-left: 3px; }
+.thing .lns li:last-child { border-bottom: 0; } .tt { font-size: 20px; } .tt small { font: 15px var(--text); color: var(--soft); margin-left: 10px; }
+.mstep { display: flex; align-items: center; flex: none; } .mstep button { width: 46px; height: 46px; padding: 0; border-radius: 50%; background: var(--tint); color: var(--role); display: grid; place-items: center; } .mstep button:disabled { opacity: .35; cursor: default; } .mstep svg { width: 22px; } .mstep output { min-width: 40px; text-align: center; font-size: 15px; line-height: 1.1; } .mstep b { display: block; font: 400 26px/1 var(--head); }
+.grid { width: 100%; border-collapse: collapse; margin-top: 12px; font-variant-numeric: tabular-nums; } .grid th { font-weight: 400; color: var(--soft); text-align: left; padding: 10px 0; } .grid thead th { padding: 4px 0; } .grid thead th:not(:first-child), .grid td { text-align: center; } .grid td { font: 400 25px/1.2 var(--head); padding: 8px 4px; } .grid tr { border-bottom: 1px solid var(--line); } .grid tbody th { color: var(--ink); font-weight: 600; } .grid .no { color: #9a4a00; font: 600 16px/1.35 var(--text); } .grid td small { display: block; font-size: 15px; font-weight: 400; } .grid tfoot td { color: var(--role); } .grid tfoot tr { border-bottom: 0; }
+.list .w i { width: 26px; height: 26px; border-radius: 50%; background: #a35a00; color: #fff; display: grid; place-items: center; font-style: normal; flex: none; }
+.sec + .rows, .sec + .list, .sec + .lns { margin-top: 0; }
+.q { display: flex; gap: 6px 18px; flex-wrap: wrap; margin: 2px 0 14px; color: var(--soft); } .q li { display: flex; align-items: center; gap: 4px; } .q .now { background: none; margin: 0; padding: 0; color: var(--role); font-weight: 600; } .q svg { width: 17px; color: #24704c; stroke-width: 3; }
+.ppl span { color: var(--soft); font-size: 16px; text-align: right; } .ppl li { flex-wrap: wrap; column-gap: 12px; row-gap: 0; padding: 7px 0; } .ppl b { flex: 0 0 auto; } .ppl em { flex: 1; } .ppl span { order: 3; flex: 1 0 100%; text-align: left; }
+@media (max-height: 700px) { .trio .photo, .msg .trio .photo { height: 78px; } } @media (max-height: 580px) { .trio .photo, .msg .trio .photo { height: 52px; aspect-ratio: auto; } .chat.full .msg .photo { aspect-ratio: auto; } }
+.sec small { font: 15px var(--text); color: var(--soft); margin-left: 10px; }
+@media (max-height: 580px) { .trio .photo, .msg .trio .photo { height: 34px; } .chat.full { padding: 8px 12px; } .chat.full .msg { padding: 10px; } .now { padding: 12px 20px 16px; } .now .btn { margin-top: 10px; } }
+.lns .good { color: #24704c; } .ppl small { flex: 1 0 100%; order: 4; font-size: 15px; color: #935000; line-height: 1.4; } .chat + .note + .ppl { margin-top: 6px; }

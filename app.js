@@ -18,14 +18,13 @@
   const icon = (r) => `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true">${ICON[r]}</svg>`
   const LINE = { cust: '看到好吃的，跟團、取貨', host: '揪鄰居、發貨、收錢', hq: '你是老闆：開團、叫貨、管錢', sup: '收到叫貨單，回覆、出貨' }
 
-  const SCN = { ok: '示範時間', short: '這一局：貨會不夠', unpaid: '這一局：有人沒付錢' }
   /* 直接跳到那一刻，按鈕先說清楚會跳去哪 */
-  const JUMP = { hostopen: '跳到總部開了新團', join: '跳到小慧分享新團', close: '跳到收單時間到', pay: '跳到要付款的時候', check: '跳到大家匯完款', gap: '跳到付款期限過了', order: '跳到要叫貨的時候', reply: '跳到叫貨單傳來', receive: '跳到貨送到那天', fetch: '跳到可以領貨那天', show: '跳到可以取貨那天', redeem: '跳到鄰居來拿貨', remitok: '跳到小慧匯回現金', payout: '跳到月底付款' }
+  const JUMP = { hostopen: '跳到總部開了新團', join: '跳到小慧分享新團', cancelreq: '跳到有人想取消', close: '跳到收單時間到', pay: '跳到要付款的時候', check: '跳到大家匯完款', gap: '跳到付款期限過了', order: '跳到要叫貨的時候', reply: '跳到叫貨單傳來', receive: '跳到貨送到那天', fetch: '跳到可以領貨那天', fixmiss: '跳到小慧來領貨', ready: '跳到總部補好了', show: '跳到可以取貨那天', redeem: '跳到鄰居來拿貨', remind: '跳到隔天中午', claim: '跳到小慧帶貨回來', remit: '跳到要匯現金的時候', remitok: '跳到小慧匯回現金', payout: '跳到月底付款' }
   let s = null, busy = false
   const met = new Set()
   /* 只記操作，不記任何輸入內容 */
   const T0 = Date.now()
-  const log = { id: Math.random().toString(36).slice(2, 8), from: '', roles: {}, miss: [], stuck: [], slow: {}, moves: 0, scn: 'ok', sent: false, t: 0 }
+  const log = { id: Math.random().toString(36).slice(2, 8), from: '', roles: {}, miss: [], stuck: [], slow: {}, moves: 0, sent: false, t: 0 }
   const seen = []
   let at = '', atT = Date.now()
   const mark = () => {
@@ -46,7 +45,7 @@
     app.innerHTML = V.render(s)
     app.dataset.view = s.view
     app.scrollTop = focus ? 0 : keep
-    $('#clock').textContent = E.clock(s); $('#scn').textContent = SCN[s.scn]; $('#scn').classList.toggle('on', s.scn !== 'ok')
+    $('#clock').textContent = E.clock(s);
     const c = E.cur(s)
     $$('#tabs button').forEach((b) => { b.setAttribute('aria-selected', b.dataset.role === s.role); b.classList.toggle('turn', !!c && c.role === b.dataset.role) })
     drawCoach(); drawSide(); mark()
@@ -61,8 +60,8 @@
     if (busy) { coach.innerHTML = '<p class="run">其他人正在接力…</p>'; return }
     if (s.view === 'result') { coach.innerHTML = '<p><b>這一步完成了</b></p>'; return }
     if (mine) { coach.innerHTML = `<p><b>輪到你</b>${log.moves < 2 ? '照你覺得對的按就好' : ''}</p><button data-c="stuck">我卡住了</button>`; return }
-    if (!c) { coach.innerHTML = `<p><b>整檔團走完了</b></p><button data-c="other">換個玩法</button><button class="hot" data-c="rate">告訴我們好不好用</button>`; coach.className = 'tall'; return }
-    if (fin && !(s.role === 'cust' && !s.done.redeem)) { coach.innerHTML = `<p><b>你的部分走完了</b></p><button data-c="ff">看後面怎麼收尾</button><button class="hot" data-c="rate">告訴我們好不好用</button>`; coach.className = 'tall'; return }
+    if (!c) { coach.innerHTML = `<p><b>整檔團走完了</b></p><button data-c="other">換個身份再玩</button><button class="hot" data-c="rate">告訴我們好不好用</button>`; coach.className = 'tall'; return }
+    if (fin && !(s.role === 'cust' && !s.done.redeem)) { coach.innerHTML = s.role === 'cust' ? '<p><b>你的部分走完了</b></p><button data-c="ff">看後面怎麼收尾</button><button class="hot" data-c="rate">告訴我們好不好用</button>' : `<p><b>你的部分走完了</b></p><button data-c="rate">先去評分</button><button class="hot" data-c="ff">${s.role === 'hq' ? '看後面怎麼收尾' : '看錢有沒有進來'}</button>`; coach.className = 'tall'; return }
     const nx = nextMine()
     coach.innerHTML = `<p>這段是${RN[c.role]}的事，你不用做</p><button data-c="take">看${RN[c.role]}怎麼做</button><button class="hot" data-c="ff">${(nx && JUMP[nx.id]) || '看後來怎麼了'}</button>`; coach.className = 'tall wait'
   }
@@ -74,11 +73,11 @@
   }
   function doAct(a, v, el) {
     if (busy) return
-    const before = s.view + s.sub + s.sheet + (E.cur(s) || {}).id
+    const before = s.view + s.sub + s.k + s.adjust + s.sheet + (E.cur(s) || {}).id
     if (a === 'copy') { const t = v === 'acct' ? '000-0000-0000' : ''; if (navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {}) }
     log.moves++
     s = E.step(s, a, v)
-    const moved = before !== s.view + s.sub + s.sheet + (E.cur(s) || {}).id
+    const moved = before !== s.view + s.sub + s.k + s.adjust + s.sheet + (E.cur(s) || {}).id
     /* 只有數字變動時不要整頁重來，焦點留在原本的按鈕 */
     paint(moved)
     if (!moved && el) { const same = $$(`[data-act="${a}"]`, app).find((x) => x.dataset.v === el.dataset.v && !x.disabled); if (same) same.focus({ preventScroll: true }) }
@@ -135,11 +134,9 @@
 
   /* ---------- 開始 ---------- */
   function show(id) { const go = !!(s && E.cur(s)); $('#resume').hidden = $('#fresh').hidden = !go; if (go) $('#resume').textContent = `接著剛才的（${RN[s.role]}）`; ['welcome', 'stage', 'rate', 'thanks'].forEach((x) => { $(`#${x}`).hidden = x !== id }); document.body.dataset.at = id; window.scrollTo(0, 0) }
-  function begin(r, scn) {
-    s = E.start(r, scn); log.scn = scn || 'ok'; if (!log.from) log.from = r
+  function begin(r) {
+    s = E.start(r); if (!log.from) log.from = r
     met.clear(); hello(r)
-    if (r === 'hq' && scn === 'short') s = E.step(s, 'recap', '前情：大家訂了 10 片，你也叫了 10 片。今天貨送到了。')
-    if (r === 'hq' && scn === 'unpaid') s = E.step(s, 'recap', '前情：10 片成團了，要匯款的人陸續說匯好了。')
     $('#again').hidden = true; show('stage'); paint(true)
   }
   $('#pick').innerHTML = ORDER.map((r) => `<button data-role="${r}">${icon(r)}<span><b>${RN[r]}${r === 'cust' ? '<em>第一次玩選這個</em>' : ''}</b>${LINE[r]}</span><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('')
@@ -147,7 +144,7 @@
   $('#resume').addEventListener('click', () => { show('stage'); paint(true) })
   $('#toRate').addEventListener('click', () => openRate())
   $('#toHome').addEventListener('click', () => { if (!busy) show('welcome') })
-  document.addEventListener('click', (e) => { const b = e.target.closest('[data-new]'); if (!b) return; const [r, c] = b.dataset.new.split('/'); begin(r === 'me' ? (s ? s.role : 'hq') : r, c) })
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-new]'); if (!b) return; begin(b.dataset.new) })
   $('#again').addEventListener('click', (e) => { if (e.target.closest('[data-close]')) $('#again').hidden = true })
 
   /* ---------- 評分 ---------- */
@@ -172,7 +169,7 @@
     $$('button', b.closest('fieldset')).forEach((x) => x.setAttribute('aria-checked', x === b))
     b.closest('fieldset').classList.remove('need'); $('#err').textContent = ''
   })
-  const record = () => { log.t = Math.round((Date.now() - T0) / 1000); return JSON.stringify({ v: 1, id: log.id, sec: log.t, from: log.from, roles: Object.fromEntries(Object.entries(log.roles).map(([k, r]) => [k, r.fin])), scn: log.scn, moves: log.moves, stuck: log.stuck, miss: log.miss, slow: log.slow, w: innerWidth }) }
+  const record = () => { log.t = Math.round((Date.now() - T0) / 1000); return JSON.stringify({ v: 2, id: log.id, sec: log.t, from: log.from, roles: Object.fromEntries(Object.entries(log.roles).map(([k, r]) => [k, r.fin])), moves: log.moves, stuck: log.stuck, miss: log.miss, slow: log.slow, w: innerWidth }) }
   function payload(done) {
     const p = new URLSearchParams(); const put = (k, v) => { if (v !== '' && v != null) p.set(`entry.${F[k]}`, String(v)) }
     put('role', Object.keys(log.roles).map((r) => RN[r]).join('、'))
@@ -196,7 +193,7 @@
   })
   $('#backPlay').addEventListener('click', () => { if (s) { show('stage'); paint(true) } else show('welcome') })
   $('#share').addEventListener('click', async () => {
-    const d = { title: '玩一次完整的團購', text: '幫忙試玩這個團購系統，大概三分鐘，免登入。', url: location.origin + location.pathname }
+    const d = { title: '玩一次完整的團購', text: '幫忙試玩這個團購系統，大概五分鐘，免登入。', url: location.origin + location.pathname }
     try { if (navigator.share) await navigator.share(d); else { await navigator.clipboard.writeText(d.url); toast('網址複製好了，貼給朋友就可以') } } catch (_) {}
   })
   /* 中途關掉：只送走到哪裡，歡迎頁有先說明 */
@@ -205,5 +202,5 @@
 
   window.__demo = { get s() { return s }, begin, log }
   const want = new URLSearchParams(location.search).get('role')
-  if (want && RN[want]) begin(want, new URLSearchParams(location.search).get('scn') || 'ok'); else show('welcome')
+  if (want && RN[want]) begin(want); else show('welcome')
 })()
