@@ -11,16 +11,17 @@
     const live = (s, b) => !b.when || !!b.when(s)
     const cur = (s) => BEATS.find((b) => !s.done[b.id] && live(s, b)) || null
     const plan = (s) => BEATS.filter((b) => b.role !== 'fate' && (s.done[b.id] || live(s, b)))
-    const finished = (s, role) => !BEATS.some((b) => b.role === role && !s.done[b.id] && live(s, b))
+    const finished = (s, role) => !(C.pending && C.pending(s, role)) && !BEATS.some((b) => b.role === role && !s.done[b.id] && live(s, b))
     const at = (s, b) => (typeof b.at === 'function' ? b.at(s) : b.at)
-    const clock = (s) => { const c = cur(s); return at(s, (s.view === 'result' && s.last && by(s.last)) || c || BEATS.filter((b) => s.done[b.id]).slice(-1)[0]) }
+    const opts = (s, b) => (typeof b.opts === 'function' ? b.opts(s) : b.opts)
+    const clock = (s) => { const c = cur(s); if (!c && s.view !== 'result' && C.endAt && C.endAt(s)) return C.endAt(s); return at(s, (s.view === 'result' && s.last && by(s.last)) || c || BEATS.filter((b) => s.done[b.id]).slice(-1)[0]) }
     const fresh = (role) => ({ ch: C.id, role: role || C.roles[0], done: {}, view: 'home', sub: 0, k: 0, last: null, sheet: null, recap: '', adjust: false, copied: '', ev: {}, ...C.init() })
     const deep = (x) => (x && typeof x === 'object' ? (Array.isArray(x) ? x.map(deep) : Object.fromEntries(Object.entries(x).map(([k, v]) => [k, deep(v)]))) : x)
     const finish = (s, b) => { if (b.fin) b.fin(s); s.done[b.id] = true; s.last = b.id; s.view = 'result'; s.sub = 0; s.copied = ''; s.recap = ''; return s }
     /* 分岔：接下來會怎樣，由玩的人選。跟這個身份無關的，直接照預設走 */
-    const fork = (s) => { const b = cur(s); return b && b.role === 'fate' ? { id: b.id, ask: typeof b.ask === 'function' ? b.ask(s) : b.ask, opts: b.opts } : null }
+    const fork = (s) => { const b = cur(s); return b && b.role === 'fate' ? { id: b.id, ask: typeof b.ask === 'function' ? b.ask(s) : b.ask, opts: opts(s, b) } : null }
     const choose = (s0, v) => { const s = deep(s0), b = cur(s); s.ev[b.id] = v; if (b.pick) b.pick(s, v); s.done[b.id] = true; s.last = null; s.view = 'home'; s.sub = 0; return s }
-    const step = (s0, a, v) => { let s = act(s0, a, v), b; while ((b = cur(s)) && b.role === 'fate' && !s.all && !b.for.includes(s.role)) s = choose(s, b.def); return s }
+    const step = (s0, a, v) => { let s = act(s0, a, v), b; while ((b = cur(s)) && b.role === 'fate' && !s.all && !b.for.includes(s.role)) { const { view, last } = s; s = choose(s, b.def); s.view = view; s.last = last } return s }
     function act(s0, a, v) {
       const s = deep(s0); const b = cur(s); const turn = !!b && b.role === s.role; const on = turn && s.view === 'task'
       switch (a) {

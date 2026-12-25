@@ -22,7 +22,7 @@
   /* ================= 1. 邀請新團主，到可以開團 ================= */
   const DOC = (s) => (s.kind === 'p' ? [['id', '身分證正面'], ['bank', '收分潤的存摺封面']] : [['id', '公司登記資料'], ['auth', '授權書（誰能代表公司簽）'], ['bank', '公司的存摺封面']])
   const docs = (l) => `<div class="docs">${l.map(([t, n, bad]) => `<div class="${bad ? 'bad' : ''}"><small>示範照片</small><b>${n}</b><span>${t}</span></div>`).join('')}</div>`
-  const DEAL = () => rows(row('你賺的', '每份固定金額', '開團前就看得到，隔月總部匯給你'), row('你收的現金', '全部匯回總部', '收到的隔天晚上 6:00 前，過期會先不能開新團'), row('沒人拿的貨', '帶回總部', '不用你賠'), row('你要負責的', '收來的現金、領走的貨', '弄丟了要自己補'), row('客人退款', '退掉的那份不算你賺的'))
+  const DEAL = () => rows(row('你賺的', '每份固定金額', '開團前就看得到，隔月總部匯給你'), row('你收的現金', '全部匯回總部', '收到的隔天晚上 6:00 前，過期會先不能開新團'), row('沒人拿的貨', '不用你賠', '準時帶回總部就好'), row('領走後弄丟、放壞', '要賠', '賣價扣掉你賺的，從分潤扣'), row('打開才發現壞的', '不直接算你的', '總部先查原因'), row('客人退款', '退掉的那份不算你賺的'), row('不想做了', '隨時可以說', '手上的做完、錢算清楚就結束'))
   /* 邀請過期才重寄的話，後面整串晚 4 天 */
   const dayA = (s, n, t) => `第 ${n + (s.ev.e_open === 'late' ? 4 : 0)} 天 ${t}`
   const nm = (s) => (s.kind === 'p' ? '林阿娟' : '阿娟小舖')
@@ -87,9 +87,9 @@
     ],
     thing: { host: (s) => track([['打開邀請', 'accept'], ['填資料', 'info'], ['總部確認', s.call === 'miss' ? 'approve2' : 'approve'], ['取貨地點', 'point']], s), hq: (s) => (s.done.invite ? `<section class="thing"><h3 class="tt">阿娟的好物團</h3>${track([['打開邀請', 'accept'], ['填資料', 'info'], ['確認', s.call === 'miss' ? 'approve2' : 'approve'], ['能開團', 'point']], s, 1)}</section>` : '') },
     sheets: [
-      { id: 'deal', role: 'hq', t: '合作內容寫了什麼', b: () => rows(row('團主賺的', '每份固定金額'), row('代收的現金', '隔天晚上 6:00 前匯回'), row('沒人拿的貨', '帶回總部', '示範寫「團主不用賠」'), row('弄丟現金或貨', '團主自己補'), row('客人退款', '那份不算分潤')) + note('誰負擔要由你決定，這裡只是示範寫法。這份由總部自己寫，每位團主都看同一份。之後改了內容，已經簽好的照舊，團主想換新版再重新送一次。') },
+      { id: 'deal', role: 'hq', t: '合作內容寫了什麼', b: () => rows(row('團主賺的', '每份固定金額'), row('代收的現金', '隔天晚上 6:00 前匯回'), row('沒人拿的貨', '團主不用賠', '準時帶回總部'), row('領走後弄丟、放壞', '團主賠', '賣價扣掉團主會賺的，從分潤扣'), row('弄丟現金', '團主補'), row('打開才發現壞的', '先查原因', '不直接算團主的'), row('客人退款', '那份不算分潤'), row('不想做了', '隨時可以說', '手上的清完才結束')) + note('正式使用前，最好請律師看過。這份由總部自己寫，每位團主都看同一份。之後改了內容，已經簽好的照舊，團主想換新版再重新送一次。') },
       { id: 'see', role: 'hq', t: '團主看得到什麼', b: () => list(tick('自己這團的訂單、要收的現金'), tick('每賣一份自己賺多少')) + sec('看不到的') + rows(row('你的進價', '看不到'), row('你賺多少', '看不到'), row('別的團主的客人', '看不到')) },
-      { id: 'ask', role: 'host', t: '會不會賠錢、怎麼領貨', b: () => rows(row('沒人拿的貨', '不用你賠', '帶回總部就好'), row('東西壞了', '不用你賠', '退掉的那份不算你賺的'), row('弄丟現金或貨', '要自己補', '領貨時點清楚，收錢當天就對'), row('要先付錢嗎', '不用'), row('要囤貨嗎', '不用', '成團後總部才叫貨'), row('貨怎麼拿', '到總部領', '到貨會通知你'), row('太晚匯現金', '先不能開新團', '匯回去就恢復'), row('換手機怎麼辦', '要請總部重新確認', '確認前先不能開新團')) + note('這是示範的寫法，實際照你簽的合作內容。') },
+      { id: 'ask', role: 'host', t: '會不會賠錢、怎麼領貨', b: () => rows(row('沒人拿的貨', '不用你賠', '準時帶回總部就好'), row('領貨時就少、就壞', '不用你賠', '當場就要說'), row('打開才發現壞的', '不直接算你的', '總部先查原因'), row('領走後弄丟、放壞', '要賠', '賣價扣掉你賺的，從分潤扣'), row('弄丟現金', '要自己補'), row('不想做了', '隨時可以說', '手上的做完、錢算清楚就結束'), row('要先付錢嗎', '不用'), row('要囤貨嗎', '不用', '成團後總部才叫貨'), row('貨怎麼拿', '到總部領', '到貨會通知你'), row('太晚匯現金', '先不能開新團', '匯回去就恢復'), row('換手機怎麼辦', '要請總部重新確認', '確認前先不能開新團')) + note('這是示範的寫法，實際照你簽的合作內容。') },
     ],
     end: { host: () => ['你是團主了', '總部選好菜，你決定要不要開。', '<button class="btn" data-jump="main:host">換成小慧，看怎麼開團</button><p class="note">這是另一段，從第 1 天重新開始。</p>'], hq: () => ['阿娟可以開團了', '以後你開新的團，阿娟的首頁也會看到。', '<button class="btn" data-jump="main:hq">換一段，看總部怎麼開團</button><p class="note">這是另一段，從第 1 天重新開始，裡面沒有阿娟。</p>'] },
   })
@@ -171,7 +171,7 @@
         res: () => ['同意了', '錢還沒退出去，接著去匯。'] },
       { id: 'refundpay', role: 'hq', t: '把錢退回去', at: '週一 10:10', w: '總部退錢', when: (s) => !s.done.refund || s.ok === 'yes' || s.ev.e_res === 'again',
         now: () => ['把 320 元退給阿桂', '同意之後，還要真的匯出去。', '去退錢'],
-        task: () => ['退錢給阿桂', `${rows(row('退給', '阿桂', '示範銀行 0000-5555-5555'), row('金額', '320 元'), row('小慧的分潤', '少 30 元', '退掉的那包不算，下個月初算分潤時扣'))}${note('系統不會自動匯款。平常先用你的網路銀行退回去，再回來按。')}`, fakepay + big('錢退好了', 'do')],
+        task: (s) => ['退錢給阿桂', `${rows(row('退給', '阿桂', '示範銀行 0000-5555-5555'), row('金額', '320 元'), row('小慧的分潤', '少 30 元', '退掉的那包不算，下個月初算分潤時扣'), s.who === 'host' ? row('小慧要賠', `${G.b.price - G.b.share} 元`, '賣價扣掉小慧本來會賺的，也從分潤扣') : '')}${note('系統不會自動匯款。平常先用你的網路銀行退回去，再回來按。')}`, fakepay + big('錢退好了', 'do')],
         res: (s) => ['退好了', `阿桂會收到通知，這筆就結案。${s.who === 'sup' ? '紀錄上寫的是供應商的問題，下次可以拿去談。' : s.who === 'host' ? '紀錄上寫的是團主的問題，記得跟小慧說一聲。' : ''}`] },
       { id: 'stock', role: 'hq', t: '盤點庫存', at: '週一 14:00', w: '總部盤點', subs: 2,
         now: () => ['有一批雞腿快到期', '剩 5 天。順便數一下，看跟系統一不一樣。', '去看庫存'],
@@ -311,13 +311,18 @@
   const paidUp = (s) => s.ev.e_grp !== 'no' && !s.nopay
   const broke = (s) => paidUp(s) && s.ev.e_bad !== 'ok'
   const back = (s) => broke(s) && (s.rf === 'yes' || s.ag === 'yes')
+  /* 整筆都退掉，推薦獎勵才收回 */
+  const whole = (s) => back(s) && s.back === s.q
+  const gift = (s) => (!s.ref ? '0 元' : whole(s) && (s.done.refok2 || (s.done.refok && s.rf === 'yes')) ? '收回了' : s.done.next && s.use === 'yes' ? '折抵 20 元了' : '20 元')
   const CODE = 'HAPPY234', MYCODE = 'ANNA5678'
   const starRow = (n) => `<div class="stars" role="group" aria-label="給幾顆星">${[1, 2, 3, 4, 5].map((i) => `<button data-act="star" data-v="${i}" aria-label="${i} 顆星" class="${i <= n ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z"/></svg></button>`).join('')}</div>`
   C.push({
-    id: 'member', name: '顧客加入會員', line: '登入、推薦碼、付款、退款、評價', roles: ['cust', 'hq'], from: { cust: 'login' },
+    id: 'member', name: '顧客加入會員', line: '登入、推薦碼、付款、退款、回饋金折抵', roles: ['cust', 'hq'], from: { cust: 'login' },
     names: { cust: '顧客小安', hq: '總部' }, title: { cust: '小慧的好物團', hq: SHOP },
     intro: { cust: '你是小安，朋友阿桂傳了小慧的團給你，這是你第一次來。', hq: `你是${SHOP}的老闆，今天有一位新客人。` },
-    init: () => ({ nopay: 0, rf: 'yes', ag: '', tel: 0, cs: 0, ref: 0, shared: 0, q: 2, back: 1, to: 'bal', star: 5 }),
+    pending: (s, r) => r === 'hq' && broke(s) && !!s.done.refok && s.rf === 'no' && !s.done.again,
+    endAt: (s) => (s.nopay ? '第 6 天 00:00' : ''),
+    init: () => ({ use: 'yes', nopay: 0, rf: 'yes', ag: '', tel: 0, cs: 0, ref: 0, shared: 0, q: 2, back: 1, to: 'bal', star: 5 }),
     beats: [
       { id: 'login', role: 'cust', t: '用 LINE 加入', at: '第 1 天 20:00', w: '小安加入',
         now: () => ['想跟團，先加入會員', '用 LINE 按一下就好，不用設密碼。', '加入會員'],
@@ -328,7 +333,7 @@
         acts: { tel: (s, v) => { s.tel = v === '1' ? 1 : 0; s.sub = 1 }, tryit: (s) => { s.cs = 1 }, ref: (s) => { s.ref = 1; return 'done' }, noref: (s) => { s.ref = 0; return 'done' } },
         enter: (s) => { s.cs = 0 }, auto: (s) => { s.tel = 1; s.ref = 1 },
         task: (s) => s.sub === 0 ? ['第 1 件：手機', `<div class="tail">你的手機號碼<div class="fill sm">0900-000-222</div><small>試玩已經幫你填好</small></div>${note('取貨對不上，或是要退錢的時候，才會打給你。不會寄驗證碼，之後也可以改。')}`, big('存好，下一件', 'tel', 1) + alt('先不填', 'tel', 0)]
-          : ['第 2 件：推薦碼', `<div class="tail">阿桂給你的推薦碼<div class="fill sm">${s.cs ? CODE : 'HAPPY243'}</div><small>${s.cs ? '改成阿桂傳來的那一組' : '試玩先幫你填好了'}</small></div>${s.cs ? stop('HAPPY243 找不到這組推薦碼，請再確認一次。<br>（試玩故意先填錯，看填錯會怎樣）') : ''}${note('只有第一次下單前可以填，填了就不能換人。')}${rows(row('你會拿到', '20 元回饋金', '可以怎麼用，還在討論'), row('阿桂會拿到', '30 元回饋金'), row('什麼時候給', '你第一次付款確認後'))}`, (s.cs ? big('用 HAPPY234 再送一次', 'ref') : big('送出推薦碼', 'tryit')) + alt('沒有推薦碼，跳過', 'noref')],
+          : ['第 2 件：推薦碼', `<div class="tail">阿桂給你的推薦碼<div class="fill sm">${s.cs ? CODE : 'HAPPY243'}</div><small>${s.cs ? '改成阿桂傳來的那一組' : '試玩先幫你填好了'}</small></div>${s.cs ? stop('HAPPY243 找不到這組推薦碼，請再確認一次。<br>（試玩故意先填錯，看填錯會怎樣）') : ''}${note('只有第一次下單前可以填，填了就不能換人。')}${rows(row('你會拿到', '20 元回饋金', '下次跟團直接折抵'), row('阿桂會拿到', '30 元回饋金'), row('什麼時候給', '你第一次付款確認後'))}`, (s.cs ? big('用 HAPPY234 再送一次', 'ref') : big('送出推薦碼', 'tryit')) + alt('沒有推薦碼，跳過', 'noref')],
         res: (s) => s.ref ? ['推薦碼填好了', `你填的是 ${CODE}，第一次付款確認後，兩個人都有回饋金。`] : ['可以開始跟團了', '第一次下單前，都還可以補填推薦碼。'], news: { hq: (s) => (s.ref ? '小安填了阿桂的推薦碼' : '') } },
       { id: 'order', role: 'cust', t: '跟第一團', at: '第 1 天 20:03', w: '小安跟團',
         now: () => ['跟第一團', '小慧這團有手工燒賣，明天晚上收單。', '看看燒賣'],
@@ -348,22 +353,22 @@
       { id: 'share', role: 'cust', t: '推薦給朋友', at: '第 4 天 12:00', w: '小安推薦朋友', when: paidUp,
         now: (s) => [s.ref ? '你拿到 20 元回饋金' : '推薦朋友，兩個人都有', '你也有自己的推薦碼，可以傳給朋友。', '看我的推薦碼'],
         acts: { sent: (s) => { s.shared = 1; return 'done' }, later: (s) => { s.shared = 0; return 'done' } }, auto: (s) => { s.shared = 1 },
-        task: (s) => ['推薦朋友', `${link('你的推薦碼', MYCODE, s.copied === 'link')}${todo(['朋友第一次下單前，填你的碼'], ['朋友付款，總部確認'], ['你拿 30 元，朋友拿 20 元'])}${rows(row('我的回饋金', s.ref ? '20 元' : '0 元', '不能換現金'))}${note('回饋金可以怎麼用，這版還在討論。')}`, big('用 LINE 傳給朋友', 'sent') + alt('先不用', 'later')],
+        task: (s) => ['推薦朋友', `${link('你的推薦碼', MYCODE, s.copied === 'link')}${todo(['朋友第一次下單前，填你的碼'], ['朋友付款，總部確認'], ['你拿 30 元，朋友拿 20 元'])}${rows(row('我的回饋金', s.ref ? '20 元' : '0 元', '下次跟團直接折抵，不能換現金'))}`, big('用 LINE 傳給朋友', 'sent') + alt('先不用', 'later')],
         res: (s) => s.shared ? ['傳出去了', '朋友付款確認後，你的 30 元就會進來。'] : ['好，之後再傳', `你的推薦碼是 ${MYCODE}，首頁「我的」裡面看得到。`] },
-      { id: 'e_bad', role: 'fate', for: ['cust', 'hq'], t: '拿到貨', at: '第 9 天 18:00', w: '小安拿到貨', ask: (s) => (s.role === 'cust' ? '拿回家打開，東西好嗎？' : '小安拿到貨，東西好嗎？'), opts: [['ok', '都很好'], ['bad', '有一盒破了']], def: 'bad', when: paidUp },
+      { id: 'e_bad', role: 'fate', for: ['cust', 'hq'], t: '拿到貨', at: '第 9 天 18:00', w: '小安拿到貨', ask: (s) => (s.role === 'cust' ? '拿回家打開，東西好嗎？' : '小安拿到貨，東西好嗎？'), opts: (s) => [['ok', '都很好'], ['bad', s.q > 1 ? '有一盒破了' : '破了'], ...(s.q > 1 ? [['all', `${s.q} 盒都破了`]] : [])], def: 'bad', when: paidUp, pick: (s, v) => { s.back = v === 'all' ? s.q : 1 } },
       { id: 'refund', role: 'cust', t: '申請退款', at: '第 9 天 18:30', w: '小安申請退款', when: broke,
-        now: (s) => ['有一盒破了，可以退款', `今天去向陽街口拿了 ${s.q} 盒，回家打開發現有破的。`, '申請退款'],
-        num: { back: (s) => [1, s.q, 1] }, set: { to: ['bal', 'orig'] }, enter: (s) => { s.back = Math.min(s.back, s.q) },
-        task: (s) => ['申請退款', `${items(item('shumai', '手工燒賣', `你拿了 ${s.q} 盒`, step('back', s.back, '盒', 1, s.q, '要退的')))}${rows(row('可以退', $(s.back * G.c.price)))}${flds(fld('怎麼了', '包裝破了，燒賣都散開', { s: '試玩已經幫你填好' }))}${pick('錢要退到哪？', 'to', s.to, [['bal', '匯到我填的銀行帳號', '同意後先放在「我的退款金」，你再填帳號'], ['orig', '退回原本匯款的帳戶', s.tel ? '不用再填，總部會打電話跟你確認' : '你沒留手機，總部會請小慧來問你']])}`, big('送出申請', 'do')],
+        now: (s) => ['燒賣破了，可以退款', `今天去向陽街口拿了 ${s.q} 盒，打開發現${s.back === s.q ? '' : `有 ${s.back} 盒`}破了。`, '申請退款'],
+        set: { to: ['bal', 'orig'] },
+        task: (s) => ['申請退款', `${items(item('shumai', '手工燒賣', `你拿了 ${s.q} 盒`, num(s.back, '盒要退')))}${rows(row('可以退', $(s.back * G.c.price)), s.ref && s.back === s.q ? row('20 元回饋金', '會收回', '整筆都退掉才會') : '')}${flds(fld('怎麼了', '包裝破了，燒賣都散開', { s: '試玩已經幫你填好' }))}${pick('錢要退到哪？', 'to', s.to, [['bal', '匯到我填的銀行帳號', '同意後先放在「我的退款金」，你再填帳號'], ['orig', '退回原本匯款的帳戶', s.tel ? '不用再填，總部會打電話跟你確認' : '你沒留手機，總部會請小慧來問你']])}`, big('送出申請', 'do')],
         res: () => ['送出了', '總部看過會回覆你，結果會通知。'], news: { hq: (s) => `小安拿到貨，要退 ${s.back} 盒燒賣` } },
       { id: 'e_ref', role: 'fate', for: ['cust'], t: '等總部回覆', at: '第 9 天 19:30', w: '總部審核退款', ask: '總部看完，會怎麼回你？', opts: [['yes', '同意退款'], ['no', '先不同意，要你補照片']], def: 'yes', when: broke, pick: (s, v) => { s.rf = v } },
       { id: 'refok', role: 'hq', t: '審核退款', at: '第 9 天 20:00', w: '總部審核退款', when: broke, set: { rf: ['yes', 'no'] },
         now: (s) => ['小安要退款', `燒賣 ${s.back} 盒，包裝破了。`, '看看這筆'],
-        task: (s) => ['小安要退款', `${rows(row('退什麼', `燒賣 ${s.back} 盒`), row('小安說', '包裝破了，燒賣都散開'), row('退多少', $(s.back * G.c.price)), row('退到哪', s.to === 'bal' ? '小安的退款金' : '原本匯款的帳戶'), row('小慧的分潤', `少 ${s.back * G.c.share} 元`, '下個月初算分潤時扣'))}${pick('要退嗎？', 'rf', s.rf, [['yes', '同意退款'], ['no', '先不同意', '小安沒附照片，請小安補了再申請']])}`, big(s.rf === 'yes' ? `同意，退 ${$(s.back * G.c.price)}` : '先不退，請小安補照片', 'do')],
+        task: (s) => ['小安要退款', `${rows(row('退什麼', `燒賣 ${s.back} 盒`), row('小安說', '包裝破了，燒賣都散開'), row('退多少', $(s.back * G.c.price)), row('退到哪', s.to === 'bal' ? '小安的退款金' : '原本匯款的帳戶'), row('小慧的分潤', `少 ${s.back * G.c.share} 元`, '下個月初算分潤時扣'), s.ref && s.back === s.q ? row('推薦獎勵', '收回', '整筆退掉，小安 20 元、阿桂 30 元') : '')}${pick('要退嗎？', 'rf', s.rf, [['yes', '同意退款'], ['no', '先不同意', '小安沒附照片，請小安補了再申請']])}`, big(s.rf === 'yes' ? `同意，退 ${$(s.back * G.c.price)}` : '先不退，請小安補照片', 'do')],
         res: (s) => s.rf === 'no' ? ['回覆小安了', '小安會看到原因，補好照片可以再申請。'] : ['同意了', s.to === 'bal' ? '等小安填好銀行帳號，再匯出去。' : s.tel ? '接著打給小安確認帳戶，再匯回去。' : '小安沒留手機，請小慧幫忙問帳戶，再匯回去。'], news: { cust: (s) => (s.rf === 'yes' ? `總部同意退你 ${$(s.back * G.c.price)}` : '總部先不同意退款，請你補照片') } },
       { id: 'again', role: 'cust', t: '補照片再申請', at: '第 9 天 21:00', w: '小安補照片', when: (s) => broke(s) && s.rf === 'no',
         now: () => ['總部請你補一張照片', '「請先拍一張破掉的盒子，再申請一次。」', '看看怎麼辦'],
-        acts: { drop: (s) => { s.ag = 'no'; return 'done' } }, auto: (s) => { s.ag = 'yes' }, enter: (s) => { s.ag = 'yes' },
+        acts: { drop: (s) => { s.ag = 'no'; return 'done' } }, fin: (s) => { s.ag = s.ag || 'yes' },
         task: (s) => ['再申請一次', `${rows(row('退什麼', `燒賣 ${s.back} 盒`), row('退多少', $(s.back * G.c.price)))}${list(tick('破掉的盒子', '試玩已經幫你放好照片'))}`, big('補好了，再送一次', 'do') + alt('算了，不退了', 'drop')],
         res: (s) => s.ag === 'yes' ? ['再送出了', '總部看過照片會回覆你。'] : ['好，不退了', '這筆就到這裡。之後想退，還是可以再申請。'], news: { hq: (s) => (s.ag === 'yes' ? '小安補了照片' : '小安說不退了') } },
       { id: 'refok2', role: 'hq', t: '再看一次退款', at: '第 9 天 21:30', w: '總部再看一次', when: (s) => broke(s) && s.rf === 'no' && s.ag === 'yes',
@@ -372,26 +377,30 @@
         res: () => ['同意了', '接著把錢退給小安。'], news: { cust: (s) => `總部看過照片，同意退你 ${$(s.back * G.c.price)}` } },
       { id: 'out', role: 'cust', t: '填退款帳號', at: '第 10 天 09:00', w: '小安填退款帳號', when: (s) => back(s) && (!s.done.refund || s.to === 'bal'),
         now: (s) => [`你有 ${$(s.back * G.c.price)}退款金`, '填好銀行帳號，總部就會匯給你。', '填銀行帳號'],
-        task: (s) => ['匯到我的銀行', `${filled}${flds(fld('金額', $(s.back * G.c.price)), fld('銀行代碼', '000', { s: '示範銀行' }), fld('帳號', '0000-5555-6666'), fld('戶名', '陳小安', { s: '要跟存摺上一樣' }))}${note('退款金不能拿來買東西，只能匯出去。不會過期。')}`, big('送出申請', 'do')],
+        task: (s) => ['匯到我的銀行', `${filled}${flds(fld('金額', $(s.back * G.c.price)), fld('銀行代碼', '000', { s: '示範銀行' }), fld('帳號', '0000-5555-6666'), fld('戶名', '陳小安', { s: '要跟存摺上一樣' }))}${note('退款金跟回饋金不一樣：這是你的錢，會匯給你，不會過期。')}`, big('送出申請', 'do')],
         res: () => ['送出了', '總部匯好之後會通知你。帳號有錯會退回來，錢不會不見。'], news: { hq: () => '小安填好退款帳號了' } },
       { id: 'wire', role: 'hq', t: '把退款匯給小安', at: '第 10 天 14:00', w: '總部匯退款', when: back,
         now: (s) => [`匯 ${$(s.back * G.c.price)}給小安`, '同意之後，還要真的匯出去。', '去匯款'],
         task: (s) => ['匯退款', `${rows(row('匯給', '陳小安', s.to === 'bal' ? '示範銀行 0000-5555-6666' : `示範銀行 0000-0000-0222<br>末五碼跟當初匯的一樣，${s.tel ? '電話確認過了' : '小慧幫忙問過了'}`), row('金額', $(s.back * G.c.price)))}${note('系統不會自己匯。平常先用網路銀行匯好，再回來按。')}`, fakepay + big('匯好了', 'do')],
         res: () => ['匯好了', '小安會看到「已退款」，這筆結案。'], news: { cust: (s) => `總部把 ${$(s.back * G.c.price)}匯給你了` } },
-      { id: 'review', role: 'cust', t: '給評價', at: '第 11 天 09:00', w: '小安給評價', when: paidUp,
+      { id: 'review', role: 'cust', t: '給評價', at: '第 11 天 09:00', w: '小安給評價', when: (s) => paidUp(s) && !(broke(s) && s.back === s.q),
         now: (s) => ['燒賣好吃嗎？', `${s.done.wire ? '退款處理好了。' : ''}吃過的話，給個評價。`, '給評價'],
         acts: { star: (s, v) => { const n = Number(v); if (n >= 1 && n <= 5) s.star = n } },
         task: (s) => ['手工燒賣', `${photo('shumai', '', '手工燒賣的照片')}<p class="ask">給幾顆星？</p>${starRow(s.star)}${note('試玩先幫你點了 5 顆，可以改。')}${flds(fld('想說的話', s.star > 3 ? '皮薄餡多，小孩很愛。' : '味道可以，包裝要再加強。', { opt: 1 }))}${note('一張訂單只能評一次，送出後不能改。')}`, big(`送出 ${s.star} 顆星`, 'do')],
         res: () => ['謝謝你', '滿 5 個評價，大家才會看到平均幾顆星。'] },
+      { id: 'next', role: 'cust', t: '用回饋金折抵', at: '第 12 天 20:00', w: '小安再跟一團', when: (s) => paidUp(s) && s.ref && !whole(s), set: { use: ['yes', 'no'] },
+        now: () => ['小慧又開團了', '這次有雞腿。你有 20 元回饋金可以折抵。', '看看雞腿'],
+        task: (s) => ['再跟一團', `${items(item('chicken', '香煎雞腿排', '一包 4 片', num(G.b.price, '元')))}${pick('要用回饋金嗎？', 'use', s.use, [['yes', '折抵 20 元'], ['no', '先留著', '不會過期']])}${rows(row('一共要付', $(G.b.price - (s.use === 'yes' ? 20 : 0)), '成團後再匯款'))}${note('折抵的錢由總部出，小慧賺的不會變少。沒成團或取消，回饋金會還給你。')}`, big('確定，我要 +1', 'do')],
+        res: (s) => ['跟到了', s.use === 'yes' ? '成團後匯 300 元就好，20 元已經折掉。' : '成團後匯 320 元。回饋金還在，下次再用。'], news: { hq: (s) => `小安又跟了一包雞腿${s.use === 'yes' ? '，折抵 20 元' : ''}` } },
     ],
-    wait: (s, b) => (s.role === 'cust' && b.id === 'e_bad' ? ['拿到貨了', '今天去向陽街口拿的，回家打開看看。'] : s.role === 'cust' && b.id === 'wire' && s.to === 'orig' ? ['在等總部匯退款', `${s.tel ? '總部會打電話' : '小慧會'}來問你的完整帳號，因為總部只看得到末五碼。問到就匯。`] : null),
-    thing: { cust: (s) => (s.done.login ? `<section class="thing"><h3 class="tt">我的</h3>${rows(s.done.order ? row('訂單', `燒賣 ${s.q} 盒`, s.ev.e_grp === 'no' ? '沒成團，不收錢' : s.nopay ? '沒付款，自動取消' : s.done.refund || s.done.e_bad ? '拿到了' : s.done.paid ? '已付款，到貨會通知你去拿' : s.done.topay ? '匯款核對中' : s.done.e_grp ? '成團了，等你匯款' : '等成團') : '', s.done.refund ? row('退款', s.done.wire ? '匯給你了' : s.ag === 'no' ? '你說不退了' : s.done.refok2 || (s.done.refok && s.rf === 'yes') ? '總部同意了' : s.done.refok && !s.ag ? '要補照片' : '總部審核中', $(s.back * G.c.price)) : '', s.done.paid ? row('回饋金', s.ref ? '20 元' : '0 元') : '', row('手機', s.tel ? '0900-000-222' : '沒有填'), s.done.hello ? row('我的推薦碼', MYCODE, '傳給朋友用') : '')}</section>` : '') },
+    wait: (s, b) => (s.role === 'hq' && b.id === 'again' ? ['在等小安補照片', '補好會再輪到你看一次。'] : s.role === 'cust' && b.id === 'e_bad' ? ['拿到貨了', '今天去向陽街口拿的，回家打開看看。'] : s.role === 'cust' && b.id === 'wire' && s.to === 'orig' ? ['在等總部匯退款', `${s.tel ? '總部會打電話' : '小慧會'}來問你的完整帳號，因為總部只看得到末五碼。問到就匯。`] : null),
+    thing: { cust: (s) => (s.done.login ? `<section class="thing"><h3 class="tt">我的</h3>${rows(s.done.order ? row('訂單', `燒賣 ${s.q} 盒`, s.ev.e_grp === 'no' ? '沒成團，不收錢' : s.nopay ? '沒付款，自動取消' : s.done.share ? '拿到了' : s.done.paid ? '已付款，到貨會通知你去拿' : s.done.topay ? '匯款核對中' : s.done.e_grp ? '成團了，等你匯款' : '等成團') : '', s.done.refund ? row('退款', s.done.wire ? '匯給你了' : s.ag === 'no' ? '你說不退了' : s.done.refok2 || (s.done.refok && s.rf === 'yes') ? '總部同意了' : s.done.refok && !s.ag ? '要補照片' : '總部審核中', $(s.back * G.c.price)) : '', s.done.paid ? row('回饋金', gift(s)) : '', row('手機', s.tel ? '0900-000-222' : '沒有填'), s.done.hello ? row('我的推薦碼', MYCODE, '傳給朋友用') : '')}</section>` : '') },
     sheets: [
-      { id: 'bell', role: 'cust', t: '通知', when: (s) => s.done.order, b: (s) => list(tick('跟團成功', `手工燒賣 ${s.q} 盒`), s.ev.e_grp === 'no' ? tick('這次沒成團', '不收你的錢') : s.done.topay ? tick('成團了，請匯款', $(s.q * G.c.price)) : '', s.done.paid ? tick('收到你的匯款') : '', s.nopay ? tick('過期沒付，訂單取消了') : '', s.done.e_bad && paidUp(s) ? tick('可以取貨了', '向陽街口自取點') : '', s.done.refok && back(s) && (s.rf === 'yes' || s.done.refok2) ? tick('退款同意了', $(s.back * G.c.price)) : '', s.done.wire ? tick('退款匯出了') : '') },
+      { id: 'bell', role: 'cust', t: '通知', when: (s) => s.done.order, b: (s) => list(tick('跟團成功', `手工燒賣 ${s.q} 盒`), s.ev.e_grp === 'no' ? tick('這次沒成團', '不收你的錢') : s.done.e_grp ? tick('成團了，請匯款', $(s.q * G.c.price)) : '', s.done.paid ? tick('收到你的匯款') : '', s.nopay ? tick('過期沒付，訂單取消了') : '', s.done.share ? tick('可以取貨了', '向陽街口自取點') : '', s.done.refok && back(s) && (s.rf === 'yes' || s.done.refok2) ? tick('退款同意了', $(s.back * G.c.price)) : '', s.done.wire ? tick('退款匯出了') : '') },
       { id: 'other', role: 'cust', t: '也跟別的團主買，要怎麼看', when: (s) => s.done.login, b: () => note('每位團主的店是分開的。到別的團主那裡，用同一個 LINE 再按一次登入，訂單在各自的店裡看。') },
       { id: 'bye', role: 'cust', t: '不想用了，刪除帳號', when: (s) => s.done.login, b: () => list(warn('先把貨拿完、退款領完'), warn('申請之後馬上會登出，不能再用')) },
     ],
-    end: { cust: (s) => !paidUp(s) ? [s.nopay ? '沒付款，訂單自動取消了' : '這次沒成團', s.nopay ? '不用再付，也不會有人跟你收錢。下次還是可以跟團。' : '人數不夠，不收你的錢。下次再跟就好。'] : ['會員的事都走過了', '下次打開，直接就能跟團。', rows(row('回饋金', s.ref ? '20 元' : '0 元'), row('退款', s.done.wire ? $(s.back * G.c.price) : '沒有退', s.done.wire ? '匯給你了' : ''), row('評價', `${s.star} 顆星`))], hq: (s) => !paidUp(s) ? ['這位新客人的事結束了', s.nopay ? '小安過期沒付，訂單自動取消。' : '這次沒成團，小安不用付錢。'] : ['新客人的事都處理好了', `小安買 ${$(s.q * G.c.price)}，${s.done.wire ? `退了 ${$(s.back * G.c.price)}，也匯出去了。` : '沒有退款。'}`] },
+    end: { cust: (s) => !paidUp(s) ? [s.nopay ? '沒付款，訂單自動取消了' : '這次沒成團', s.nopay ? '不用再付，也不會有人跟你收錢。下次還是可以跟團。' : '人數不夠，不收你的錢。下次再跟就好。'] : ['會員的事都走過了', '下次打開，直接就能跟團。', rows(row('回饋金', gift(s)), row('退款', s.done.wire ? $(s.back * G.c.price) : '沒有退', s.done.wire ? '匯給你了' : ''), s.done.review ? row('評價', `${s.star} 顆星`) : '')], hq: (s) => !paidUp(s) ? ['這位新客人的事結束了', s.nopay ? '小安過期沒付，訂單自動取消。' : '這次沒成團，小安不用付錢。'] : ['新客人的事都處理好了', `小安買 ${$(s.q * G.c.price)}，${s.done.wire ? `退了 ${$(s.back * G.c.price)}，也匯出去了。` : '沒有退款。'}`] },
   })
 
   /* ================= 7. 團主平常的工具 ================= */
@@ -403,6 +412,7 @@
     id: 'hosttools', name: '團主平常的事', line: '便宜給鄰居、催付款、找助手、匯現金', roles: ['host', 'helper', 'hq'], from: { host: 'promo', helper: 'accept', hq: 'askok' },
     names: { host: '團主小慧', helper: '助手小芸', hq: '總部' }, title: { host: '小慧的好物團', helper: '小芸的工作', hq: SHOP },
     intro: { host: '你是小慧，團越開越大，開始有點忙。', helper: '你是小芸，小慧請你幫忙發貨。', hq: `你是${SHOP}的老闆，看看小慧需要什麼。` },
+    pending: (s, r) => r === 'helper' && !s.done.askok,
     init: () => ({ help: 'yes', csh: 'yes', give: 10, ok: 'yes', late: 'yes' }),
     beats: [
       { id: 'promo', role: 'host', t: '便宜一點給鄰居', at: '第 1 天 19:00', w: '小慧開團',
@@ -485,12 +495,100 @@
       { id: 'where', role: 'host', t: '換取貨地點', b: () => note('改了之後，新開的團才會用新地點。已經開的團不會變，免得鄰居跑錯。') },
       { id: 'phone', role: 'host', t: '換手機號碼', b: () => list(warn('會先暫停開新團和收現金'), tick('總部打電話確認是你，就恢復', '合作不用重簽')) },
       { id: 'fire', role: 'host', t: '助手不做了', when: (s) => s.done.accept, b: () => note('想先停一下：可以先暫停，小芸會馬上登出，手上那批收回來給你。') + note('不再合作：可以移除。以後要找小芸，得重新邀請。') },
+      { id: 'quit', role: 'host', t: '不想當團主了', b: () => list(tick('隨時可以跟總部說', '馬上停開新團'), tick('手上的團做完，或請總部找人接'), tick('已經賺到的，下個月初照給')) },
       { id: 'cant', role: 'host', t: '哪些事要找總部', b: () => rows(row('改售價', '找總部', '你只能自己便宜一點'), row('退錢給客人', '找總部'), row('幫客人改數量', '請客人自己改')) },
       { id: 'seen', role: 'helper', t: '你看得到什麼', b: () => list(tick('小慧交給你的那批')) + rows(row('小慧賺多少', '看不到'), row('別批的訂單', '看不到'), row('客人的匯款資料', '看不到')) },
     ],
     end: { host: (s) => ['這團都忙完了', `你賺 ${m(sum(EARN(s), (x) => x[1] * x[3]))} 元${s.help === 'yes' ? '，小芸也會幫忙了' : ''}。${s.ev.e_paid === 'no' ? '志明過期沒付，那 2 盒燒賣不算。' : ''}`], helper: (s) => s.help === 'no' ? ['這次不用幫忙', '總部先不同意找助手，小慧自己發完了。'] : ['都幫完了', '有新的工作，小慧會再交給你。'], hq: (s) => ['小慧的事都處理好了', `${s.help === 'yes' ? '找助手、收現金' : '找助手'}${s.late === 'yes' ? '、晚一天匯，都回覆了。' : '回覆了，現金也準時匯回來。'}`] },
   })
 
-  const made = ['member', 'joinhost', 'hosttools', 'listing', 'daily', 'wholesale', 'pos'].map((id) => Mini.make(C.find((c) => c.id === id)))
+  /* ================= 8. 出狀況怎麼賠、不想做了怎麼結束 ================= */
+  /* 阿德：雞腿 20 包（6 位付現，阿明那包沒人拿），另一團燒賣 10 盒都付過錢，第 9 天發 */
+  const CASH = 5 * G.b.price, PAYBACK = G.b.price - G.b.share
+  const lost = (s) => s.left === 'lost'
+  const comp = (s) => (lost(s) && s.who === 'host' ? PAYBACK : 0)
+  const gotB = (s) => (s.left === 'ok' ? 19 : 18)
+  const fired = (s) => !!s.late && s.end === 'end'
+  const leaving = (s) => fired(s) || !s.stay
+  const hands = (s) => (fired(s) ? 'other' : s.stay ? 'self' : s.hand)
+  const taker = (s) => (hands(s) === 'self' ? '阿德' : s.to === 'sf' ? '淑芬' : '總部')
+  const fee = (s) => gotB(s) * G.b.share + (hands(s) === 'self' ? 10 * G.c.share : 0) - comp(s)
+  const FEE = (s) => rows(row(`雞腿 ${gotB(s)} 包`, $(gotB(s) * G.b.share), `一包 ${G.b.share} 元`), hands(s) === 'self' ? row('燒賣 10 盒', $(10 * G.c.share), `一盒 ${G.c.share} 元`) : row('燒賣 10 盒', '不算', `${taker(s)}發的`), comp(s) ? row('弄丟的雞腿', `扣 ${$(comp(s))}`, '賣價扣掉本來會賺的') : '')
+  const later = (s, a, b) => (s.late ? b : a)
+  C.push({
+    id: 'leave', name: '出狀況、不想做了', line: '貨弄丟怎麼賠、現金過期、結束合作', roles: ['host', 'hq'], from: { host: 'count', hq: 'e_lost' },
+    names: { host: '團主阿德', hq: '總部' }, title: { host: '阿德的團', hq: SHOP },
+    intro: { host: '你是阿德，今天剛發完一團雞腿，另一團燒賣第 9 天才到。', hq: `你是${SHOP}的老闆，看看阿德這團有沒有狀況。` },
+    init: () => ({ left: 'lost', who: 'host', late: 0, end: 'wait', stay: 0, hand: 'self', to: 'sf' }),
+    beats: [
+      { id: 'e_lost', role: 'fate', for: ['hq'], t: '阿德發貨', at: '第 1 天 19:30', w: '阿德發貨', ask: '阿德今天發 20 包雞腿，有出狀況嗎？', opts: [['ok', '都對，只有一位沒來拿'], ['lost', '阿德弄丟了一包'], ['inside', '有一包打開是壞的']], def: 'lost', pick: (s, v) => { s.left = v } },
+      { id: 'count', role: 'host', t: '點剩下的貨', at: '第 1 天 20:00', w: '阿德點貨', subs: 2,
+        now: () => ['收攤了，點一下貨', '早上領了 20 包雞腿。應該只剩阿明那包，阿明沒來拿。', '點貨'],
+        set: { left: ['ok', 'lost', 'inside'] }, fin: (s) => { s.who = lost(s) ? 'host' : 'sup' },
+        task: (s) => s.sub === 0 || s.left === 'ok' ? ['點剩下的貨', `${items(item('chicken', '香煎雞腿排', '應該剩 1 包，是阿明的', num(1, '包')))}${pick('點起來怎樣？', 'left', s.left, [['ok', '剩 1 包，沒錯'], ['lost', '阿明那包還在，但阿珠那包不見了', '阿珠匯款付過錢，來拿的時候找不到'], ['inside', '數量對，但阿珠說打開有酸味', '外表看不出來']])}${note('阿明那包帶回總部就好，不用你賠。')}`, s.left === 'ok' ? big('都對，記好了', 'do') : big('跟總部說', 'next')]
+          : ['跟總部說', `${rows(row('哪一份', '阿珠的雞腿 1 包', '匯款付過錢了'), row('怎麼了', lost(s) ? '找不到了' : '打開有酸味', lost(s) ? '早上領貨時 20 包都對' : '袋子沒破，外表看不出來'), row('阿珠的錢', $(G.b.price), '總部會先退，你不用自己付'))}${note(lost(s) ? '照實說就好，是誰的責任由總部決定。領走之後不見的，通常算你的。' : '外表看不出來的，不會直接算你的。總部會先查原因。')}`, big('送出', 'do')],
+        res: (s) => s.left === 'ok' ? ['記好了', '明天把現金匯回去，阿明那包也帶回去。'] : ['告訴總部了', '總部會先把錢退給阿珠，再看算誰的。'], news: { hq: (s) => (s.left === 'ok' ? '阿德發完了，只有阿明沒來拿' : lost(s) ? '阿德說弄丟了一包雞腿' : '阿珠說雞腿打開有酸味') } },
+      { id: 'e_judge', role: 'fate', for: ['host'], t: '等總部決定', at: '第 2 天 09:00', w: '總部決定', ask: '弄丟的那包，總部會怎麼算？', opts: [['host', `算我的，賠 ${PAYBACK} 元`], ['hq', '這次總部吸收']], def: 'host', when: lost, pick: (s, v) => { s.who = v } },
+      { id: 'judge', role: 'hq', t: '決定算誰的', at: '第 2 天 09:30', w: '總部決定', when: (s) => s.left !== 'ok',
+        now: (s) => [lost(s) ? '阿德弄丟一包雞腿' : '有一包雞腿打開是壞的', '先退錢給阿珠，再決定算誰的。', '看看這件'],
+        set: { who: ['host', 'sup', 'hq'] },
+        task: (s) => ['算誰的？', `${rows(row('退給阿珠', $(G.b.price), '匯款付的，先退'), lost(s) ? row('領貨時', '20 包都對', '阿德簽收了') : row('袋子', '沒有破', '外表看不出來'))}${lost(s) ? pick('這包算誰的？', 'who', s.who, [['host', `阿德，賠 ${PAYBACK} 元`, `賣價 ${G.b.price} 元，扣掉阿德本來會賺的 ${G.b.share} 元`], ['hq', '這次總部吸收', '阿德不用賠']]) : pick('這包算誰的？', 'who', s.who, [['sup', '供應商', '留紀錄，拿去跟山頂牧場談'], ['hq', '總部', '查不出原因，總部吸收']])}${note(comp(s) ? '從阿德之後的分潤扣，不會動阿德的銀行帳戶。不夠扣，下次再扣。' : '阿德不用賠，只是這包不算分潤。')}`, fakepay + big(`退 ${G.b.price} 元給阿珠，記好了`, 'do')],
+        res: (s) => ['處理好了', comp(s) ? `阿珠拿到退款。下個月初算分潤時，扣阿德 ${PAYBACK} 元。` : `阿珠拿到退款，${s.who === 'sup' ? '這包記在供應商那邊' : '這包總部吸收'}。`], news: { host: (s) => (comp(s) ? `弄丟的那包要賠 ${PAYBACK} 元，從分潤扣` : '那包不用你賠，只是不算分潤') } },
+      { id: 'e_cash', role: 'fate', for: ['hq'], t: '等阿德匯現金', at: '第 2 天 15:00', w: '阿德匯現金', ask: `阿德收的 ${$(CASH)}現金，有準時匯嗎？`, opts: [['ok', '準時匯了'], ['late', '過期好幾天都沒匯']], def: 'ok', pick: (s, v) => { s.late = v === 'late' ? 1 : 0 } },
+      { id: 'remit', role: 'host', t: '匯現金、還貨', at: '第 2 天 16:00', w: '阿德匯現金',
+        now: () => [`把 ${$(CASH)}匯回總部`, '今天晚上 6:00 前。阿明沒拿的那包也帶回去。', '去處理'],
+        acts: { paid: (s) => { s.late = 0; return 'done' }, wait: (s) => { s.late = 1; return 'done' } },
+        task: () => ['匯現金、還貨', `${rows(row('匯多少', $(CASH), '5 位付現的，全部匯回'), row('匯到', '0000-8888-8888', `示範銀行，${SHOP}`), row('最晚', '今天晚上 6:00'), row('帶回總部', '雞腿 1 包', '阿明沒來拿的，不用你賠'))}${note('貨要放冷凍帶回去。總部收到，才算還完。')}`, fakepay + big('匯好了，貨也還了', 'paid') + alt('只還貨，現金先不匯', 'wait')],
+        res: (s) => s.late ? ['貨還了，現金先不匯', '一直沒匯的話，會一關一關擋下來。', ['<b>過期當天</b>　不能開新團', '<b>過 1 個銀行上班日</b>　分潤先不給', '<b>過 3 個銀行上班日</b>　暫停當團主']] : ['都還清了', '現金和貨都回總部了。'], news: { hq: (s) => (s.late ? '阿德還了貨，但現金過期沒匯' : `阿德匯回 ${$(CASH)}，貨也還了`) } },
+      { id: 'e_over', role: 'fate', for: ['host'], t: '等總部決定', at: '第 6 天 09:00', w: '總部決定', ask: '過期這麼久，總部會怎麼做？', opts: [['wait', '匯回去就讓你繼續'], ['end', '要跟你結束合作']], def: 'wait', when: (s) => !!s.late, pick: (s, v) => { s.end = v } },
+      { id: 'overdue', role: 'hq', t: '處理過期沒匯', at: '第 6 天 10:00', w: '總部處理過期現金', when: (s) => !!s.late,
+        now: () => ['阿德的現金還沒匯', `${$(CASH)}，過期 3 個銀行上班日了。`, '看看怎麼辦'],
+        set: { end: ['wait', 'end'] },
+        task: (s) => ['過期沒匯', `${sec('系統已經先擋下來')}${list(tick('過期當天', '不能開新團'), tick('過 1 個銀行上班日', '分潤先不給'), tick('過 3 個銀行上班日', '暫停當團主'))}${pick('接下來呢？', 'end', s.end, [['wait', '匯回來就繼續合作'], ['end', '匯回來，然後結束合作', '手上的團找別人接']])}${note('已經付錢的鄰居不受影響，還是拿得到貨。')}`, big('打電話跟阿德說', 'do')],
+        res: (s) => ['跟阿德說了', s.end === 'end' ? '阿德說今天就匯，也知道要結束合作了。' : '阿德說今天就匯。'], news: { host: (s) => (s.end === 'end' ? '總部說要結束合作' : '總部打電話來催現金') } },
+      { id: 'back', role: 'host', t: '匯回過期的現金', at: '第 6 天 15:00', w: '阿德匯現金', when: (s) => !!s.late,
+        now: (s) => [`今天要匯 ${$(CASH)}`, s.end === 'end' ? '總部說，匯回去之後就結束合作。' : '匯回去，就能繼續當團主。', '去匯款'],
+        task: (s) => ['匯回現金', `${rows(row('匯多少', $(CASH), '5 位付現的'), row('匯到', '0000-8888-8888', `示範銀行，${SHOP}`))}${note(s.end === 'end' ? '你已經賺到的分潤還是會給，不會因為結束合作就沒有。' : '總部確認之後，暫停就解除，分潤也會照給。')}`, fakepay + big('匯好了', 'do')],
+        res: (s) => ['都還清了', s.end === 'end' ? '接下來總部會安排怎麼收尾。' : '你又可以開團了。'], news: { hq: () => `阿德匯回 ${$(CASH)}` } },
+      { id: 'e_wish', role: 'fate', for: ['hq'], t: '阿德怎麼說', at: (s) => later(s, '第 4 天 09:00', '第 7 天 09:00'), w: '阿德決定', ask: '過幾天，阿德怎麼說？', opts: [['self', '不想做了，手上的會發完'], ['other', '不想做了，手上的也沒辦法發'], ['stay', '繼續當團主']], def: 'self', when: (s) => !fired(s), pick: (s, v) => { s.stay = v === 'stay' ? 1 : 0; if (v !== 'stay') s.hand = v } },
+      { id: 'apply', role: 'host', t: '申請結束合作', at: (s) => later(s, '第 4 天 10:00', '第 7 天 10:00'), w: '阿德決定', subs: 2, when: (s) => !fired(s),
+        now: () => ['最近太忙，還要繼續嗎？', '不想做了，隨時可以跟總部說。', '看看怎麼結束'],
+        set: { hand: ['self', 'other'] }, acts: { send: (s) => { s.stay = 0; return 'done' }, keep: (s) => { s.stay = 1; return 'done' } },
+        task: (s) => s.sub === 0 ? ['結束合作會怎樣', `${todo(['馬上停開新團'], ['手上的團做完，或交給別人', '已經付錢的鄰居都拿得到'], ['現金和貨都還清', '你都還好了'], ['下個月初，給你最後一次分潤'])}${note('你已經賺到的不會被扣住。以後想回來，再請總部審核一次。')}`, big('我要結束，下一步', 'next') + alt('再想想，先繼續做', 'keep')]
+          : ['手上還有一團', `${items(item('shumai', '手工燒賣', '第 9 天到貨，鄰居都付過錢了', num(10, '盒')))}${pick('這團誰來發？', 'hand', s.hand, [['self', '我自己發完', `賺 ${$(10 * G.c.share)}`], ['other', '我沒辦法，請總部安排', '誰發的，分潤就算誰的']])}`, big('送出，結束合作', 'send')],
+        res: (s) => s.stay ? ['好，繼續做', '什麼都沒有變，隨時可以再來申請。'] : ['送出了', `從現在開始不能開新團。${s.hand === 'self' ? '燒賣發完，就可以結束。' : '燒賣由總部安排。'}`], news: { hq: (s) => (s.stay ? '阿德決定繼續做' : '阿德說不想做了') } },
+      { id: 'plan', role: 'hq', t: '安排怎麼收尾', at: (s) => later(s, '第 4 天 14:00', '第 7 天 14:00'), w: '總部安排收尾', when: leaving,
+        now: (s) => ['阿德要結束合作', hands(s) === 'self' ? '還有一團燒賣，阿德會自己發完。' : '還有一團燒賣，要找人發。', '安排一下'],
+        set: { to: ['sf', 'me'] },
+        task: (s) => ['還有什麼沒做完？', `${list(tick('新的團', '已經停了，阿德不能再開'), tick('代收的現金', `${$(CASH)}都匯回來了`), tick('沒人拿的雞腿', '1 包，收回冷凍庫了'), warn('燒賣 10 盒', '第 9 天到貨，鄰居都付過錢了'))}${hands(s) === 'self' ? note('阿德說會自己發完。') : pick('燒賣誰來發？', 'to', s.to, [['sf', '請淑芬接手', '分潤算淑芬的'], ['me', '總部自己發']]) + note('取貨地點會換，要先跟這 10 盒的鄰居說。')}`, big(hands(s) === 'self' ? '好，讓阿德發完' : s.to === 'sf' ? '交給淑芬，也通知鄰居' : '總部來發，也通知鄰居', 'do')],
+        res: (s) => ['安排好了', `第 9 天${taker(s)}發完燒賣，就能結束合作。`], news: { host: (s) => (hands(s) === 'self' ? '總部收到了，燒賣發完就結束' : `燒賣交給${taker(s)}發`) } },
+      { id: 'deliver', role: 'host', t: '發完燒賣', at: '第 9 天 20:00', w: '阿德發燒賣', when: (s) => hands(s) === 'self',
+        now: (s) => [s.stay ? '燒賣到了，發給鄰居' : '發完這團就結束了', '10 盒燒賣，鄰居都付過錢了。', '開始發'],
+        task: () => ['發燒賣', `${items(item('shumai', '手工燒賣', '都付過錢，不用收現金', num(10, '盒')))}${note('一位一位掃取貨碼，跟平常一樣。試玩省略，直接當作發完。')}`, big('10 盒都發完了', 'do')],
+        res: (s) => ['都發完了', s.stay ? '下個月初，總部會把分潤匯給你。' : '你的部分都做完了，等總部結束合作。'], news: { hq: () => '阿德把燒賣發完了' } },
+      { id: 'close', role: 'hq', t: '正式結束合作', at: '第 10 天 10:00', w: '總部結束合作', when: leaving,
+        now: () => ['阿德的都清完了', '看一次，就能正式結束。', '看一次'],
+        task: (s) => ['正式結束合作', `${list(tick('手上的團', `燒賣${taker(s)}發完了`), tick('代收的現金', `${$(CASH)}，沒有少`), tick('沒人拿的貨', '還回來了'), s.left === 'ok' ? '' : tick('阿珠的退款', `${$(G.b.price)}，退好了`))}${rows(row('還要給阿德', $(fee(s)), `下個月初匯${comp(s) ? `，已經扣掉要賠的 ${$(comp(s))}` : ''}`))}${note('有一項沒清完，這顆就不能按。結束後，阿德只能看以前的帳，阿德找的助手也不能再登入。想回來，要重新審核。')}`, big('正式結束', 'do')],
+        res: () => ['合作結束了', '以前的訂單和帳都留著。最後一次分潤，下個月初給。'], news: { host: () => '總部正式結束合作了' } },
+      { id: 'lastpay', role: 'hq', t: '匯分潤給阿德', at: '下個月初', w: '總部匯分潤',
+        now: (s) => [`匯 ${$(fee(s))}給阿德`, `${leaving(s) ? '結束合作了，賺到的還是要給。' : '這個月的分潤。'}`, '去匯款'],
+        task: (s) => ['阿德的分潤', `${hero(m(fee(s)), '元')}${FEE(s)}${note('平常先用你的網路銀行匯，再回來按。')}`, fakepay + big('匯好了', 'do')],
+        res: () => ['匯好了', '跟阿德的帳都清了。'], news: { host: (s) => `總部匯了 ${$(fee(s))}分潤給你` } },
+    ],
+    wait: (s, b) => (s.role === 'host' && b.id === 'lastpay' ? [leaving(s) ? '合作結束了' : '都發完了', `下個月初，總部會匯 ${$(fee(s))}給你。`] : null),
+    thing: {
+      host: (s) => (s.done.count ? `<section class="thing"><h3 class="tt">還沒清的</h3>${rows(row('代收的現金', s.done.back || (s.done.remit && !s.late) ? '匯回了' : $(CASH)), row('阿明沒拿的雞腿', s.done.remit ? '還回了' : '1 包'), row('燒賣 10 盒', s.done.deliver || s.done.close ? '發完了' : hands(s) === 'other' && s.done.plan ? `交給${taker(s)}` : '第 9 天發'), s.done.judge && comp(s) ? row('弄丟的雞腿', `賠 ${$(comp(s))}`, '從分潤扣') : '')}</section>` : ''),
+    },
+    sheets: [
+      { id: 'mine', role: 'host', t: '哪些要我賠', b: () => rows(row('領走之後弄丟、放壞', '要賠'), row('發錯人，拿不回來', '要賠'), row('收的現金少了', '要補'), row('你找的助手弄丟', '算你的'), row('沒人拿，準時還總部', '不用賠'), row('領貨時就少、就壞', '不用賠', '當場就要說'), row('外表看不出來的', '不直接算你的', '總部先查')) + note(`賠多少：賣價扣掉你本來會賺的。雞腿一包 ${G.b.price} 元，你賺 ${G.b.share} 元，就賠 ${PAYBACK} 元。從分潤扣，不會動你的銀行帳戶。`) },
+      { id: 'hqpay', role: 'hq', t: '哪些是總部要吸收的', b: () => rows(row('沒人拿、還回來的貨', '總部', '沒壞的可以放門市賣'), row('整箱叫，多出來的', '總部'), row('查不出原因的壞貨', '總部')) + note('同一位客人兩次沒來拿，之後就只能先匯款，不能再選取貨付現。') },
+    ],
+    end: {
+      host: (s) => [leaving(s) ? '合作結束了' : '繼續當團主', leaving(s) ? '以前的帳還看得到。想回來，請總部再審核一次就好。' : '貨和錢都清楚了，想開新團隨時可以。', rows(row('總部匯給你', $(fee(s)))) + sec('怎麼算的') + FEE(s) + (s.left !== 'ok' && !comp(s) ? note(`${lost(s) ? '弄丟的那包總部吸收' : '打開是壞的那包退錢了'}，不用賠，但不算分潤。`) : '')],
+      hq: (s) => [leaving(s) ? '跟阿德的合作結束了' : '阿德繼續當團主', leaving(s) ? '該發的都發了，該退的也退了，錢都清了。' : '貨和錢都清楚了。', rows(row('匯給阿德', $(fee(s))), row('阿德賠的', comp(s) ? $(comp(s)) : '沒有'), row('總部吸收的', `雞腿 ${lost(s) && !comp(s) || s.left === 'inside' && s.who === 'hq' ? 2 : 1} 包`, '有 1 包是阿明沒來拿的'))],
+    },
+  })
+
+  const made = ['member', 'joinhost', 'hosttools', 'leave', 'listing', 'daily', 'wholesale', 'pos'].map((id) => Mini.make(C.find((c) => c.id === id)))
   return { list: made, get: (id) => made.find((x) => x.C.id === id) }
 })
