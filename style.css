@@ -274,3 +274,4 @@ details { margin-top: 22px; } summary { min-height: 48px; display: flex; align-i
 @media (hover: hover) { #coach .paths button:hover { background: #ffdc9b; } }
 #coach.fork > button { margin-right: 14px; }
 @media (max-height: 620px) { #coach .paths { gap: 6px; } #coach .paths button, #coach.tall .paths button:not(.hot) { min-height: 45px; font-size: 17px; } }
+.list li.sw { padding: 0; } .sw button { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 60px; padding: 10px 0; text-align: left; font-weight: 600; } .sw i { flex: none; width: 56px; height: 32px; border-radius: 16px; background: #b9a98f; position: relative; } .sw i::after { content: ''; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; }
