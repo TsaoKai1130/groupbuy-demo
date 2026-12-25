@@ -264,3 +264,13 @@ details { margin-top: 22px; } summary { min-height: 48px; display: flex; align-i
 .fill.sm { font-size: 27px; padding: 10px; } .lb { margin-top: 18px; font: 400 20px/1.4 var(--head); }
 .body > .photo:first-child { aspect-ratio: 2.4/1; }
 #stage .fin .btn { margin-top: 18px; }
+
+/* 分岔：你來選接下來會怎樣 */
+#coach.fork { row-gap: 8px; padding-top: 12px; }
+#coach.fork p { flex: 1 0 100%; } #coach small { display: block; font-size: 15px; color: var(--mist); }
+#coach .paths { flex: 1 0 100%; display: flex; flex-direction: column; gap: 7px; }
+#coach .paths button, #coach.tall .paths button:not(.hot) { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 50px; padding: 6px 12px 6px 18px; border: 0; border-radius: 15px; background: var(--glow); color: #2a1c05; font: 400 18px/1.3 var(--head); text-align: left; text-decoration: none; white-space: normal; }
+#coach .paths svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { #coach .paths button:hover { background: #ffdc9b; } }
+#coach.fork > button { margin-right: 14px; }
+@media (max-height: 620px) { #coach .paths { gap: 6px; } #coach .paths button, #coach.tall .paths button:not(.hot) { min-height: 45px; font-size: 17px; } }

@@ -12,7 +12,10 @@
   }
   const HOSTS = { h: '小慧', d: '阿德', f: '淑芬' }
   const HK = ['h', 'd', 'f']
-  const SHORTPAY = 100, STOCK = { a: 4, b: 5 }, CRUSH = 3
+  const SHORTPAY = 100, CRUSH = 3
+  /* 總部可以把成團份數調低，比較容易成團 */
+  const LOW = { a: 5, b: 5, c: 6 }
+  const moq = (s, k) => (s.low === 'y' ? LOW[k] : P[k].moq)
   const o = (id, n, h, t, pay, a, b, c, code) => ({ id, n, h, t, pay, q: { a, b, c }, code })
   /* t 是跟團的先後順序，貨不夠時要用 */
   const ORD = [
@@ -28,15 +31,20 @@
   const each = (f) => KS.reduce((m, k) => { m[k] = f(k); return m }, {})
   /* 同一個狀態算過的不重算 */
   const memo = (f) => { const w = new WeakMap(); return (s, ...a) => { let m = w.get(s); if (!m) w.set(s, m = new Map()); const k = a.join(); if (!m.has(k)) m.set(k, f(s, ...a)); return m.get(k) } }
-  const fresh = (role) => ({ role: role || 'hq', done: {}, view: 'home', sub: 0, last: null, q: { a: 1, b: 0, c: 1 }, pay: 'cash', cx: 'yes', gap: 'drop', sup: null, good: null, miss: false, mk: '', k: 0, adjust: false, sheet: null, stars: 0, copied: '', find: 'qr', recap: '' })
+  const fresh = (role) => ({ role: role || 'hq', done: {}, view: 'home', sub: 0, last: null, q: { a: 1, b: 0, c: 1 }, pay: 'cash', cx: 'yes', gap: 'drop', sup: null, good: null, miss: false, mk: '', k: 0, adjust: false, sheet: null, stars: 0, copied: '', find: 'qr', recap: '', ev: {}, low: 'n', pl: 'corner', sh: 'line', nopay: false, ask: '', more: null, rf: 'yes' })
 
   /* ---------- 誰訂了什麼 ---------- */
   const me = (s) => ({ id: 'me', n: '小安', h: 'h', t: 23, pay: s.pay, q: s.q, code: '12345', me: true })
   const orders = (s, h) => { const l = ORD.slice(); if (s.done.join) l.push(me(s)); return h ? l.filter((x) => x.h === h) : l }
-  const off = (s, x) => (x.id === 'jj' && s.done.cancelreq && s.cx === 'yes' ? 'cx' : x.id === 'zm' && s.done.gap ? 'late' : '')
+  const off = (s, x) => (x.id === 'jj' && s.done.cancelreq && s.cx === 'yes' ? 'cx' : x.id === 'zm' && s.done.gap ? 'late' : x.id === 'me' && s.ev.e_me === 'cx' ? 'cx' : x.id === 'me' && s.nopay && s.done.check ? 'late' : '')
+  /* 小安自己取消了，或過期沒付被取消 */
+  const gone = (s) => (s.done.join ? off(s, me(s)) : '')
   /* 每位團主的每樣商品各自算有沒有成團，結團時就定下來 */
   const atClose = memo((s, h, k) => sum(orders(s, h), (x) => (off(s, x) === 'cx' ? 0 : x.q[k])))
-  const formed = (s, h, k) => !s.done.close || atClose(s, h, k) >= P[k].moq
+  const reach = (s, h, k) => !s.done.close || atClose(s, h, k) >= moq(s, k)
+  /* 總部決定整團取消：志明沒付的那幾樣，小慧這團都不出貨 */
+  const voided = (s, h, k) => !!s.done.gap && s.gap === 'void' && h === 'h' && by('zm').q[k] > 0 && reach(s, h, k)
+  const formed = (s, h, k) => reach(s, h, k) && !voided(s, h, k)
   const line = (s, x, k) => (off(s, x) || !formed(s, x.h, k) ? 0 : x.q[k])
   const lineAll = (s, x) => each((k) => line(s, x, k))
   const demand = (s, k, h) => sum(orders(s, h), (x) => line(s, x, k))
@@ -46,16 +54,17 @@
   const base = (k) => sum(ORD.filter((x) => x.h === 'h'), (x) => x.q[k])
   const joined = (s, k) => sum(orders(s, 'h'), (x) => (off(s, x) ? 0 : x.q[k]))
   const plus = (l) => each((k) => sum(l, (x) => x[k]))
-  const unformed = (s) => { const z = { ...s, done: { ...s.done, close: true } }; return HK.flatMap((h) => KS.filter((k) => !formed(z, h, k) && atClose(z, h, k) > 0).map((k) => ({ h, k, n: atClose(z, h, k) }))) }
+  const unformed = (s) => { const z = { ...s, done: { ...s.done, close: true } }; return HK.flatMap((h) => KS.filter((k) => !reach(z, h, k) && atClose(z, h, k) > 0).map((k) => ({ h, k, n: atClose(z, h, k) }))) }
 
   /* ---------- 叫貨與到貨：以箱為單位 ---------- */
   const bought = (s, k) => (s.done.gap && s.gap === 'absorb' && formed(s, 'h', k) ? by('zm').q[k] : 0)
   const need = (s, k) => demand(s, k) + bought(s, k)
   const boxes = (s, k) => Math.ceil(need(s, k) / P[k].box)
   /* 山頂牧場最多給得出幾箱 */
-  const canGive = (s, k) => Math.min(STOCK[k], boxes(s, k))
+  const stk = (s, k) => (k !== 'a' || s.ev.e_stock === 'full' ? boxes(s, k) : s.ev.e_stock === 'none' ? 0 : Math.max(0, boxes(s, k) - 1))
+  const canGive = (s, k) => Math.min(stk(s, k), boxes(s, k))
   const supBoxes = (s, k) => (P[k].by === 'sup' && s.done.reply ? s.sup[k] : boxes(s, k))
-  const arrive = (s, k) => supBoxes(s, k) * P[k].box
+  const arrive = (s, k) => supBoxes(s, k) * P[k].box + (s.more ? s.more[k] : 0)
   const good = (s, k) => (s.done.receive ? s.good[k] : arrive(s, k))
   const lack = (s, k) => Math.max(0, demand(s, k) - good(s, k))
   const anyLack = (s) => KS.some((k) => lack(s, k) > 0)
@@ -84,22 +93,25 @@
   const myLine = (s) => lineAll(s, me(s))
 
   /* ---------- 發貨 ---------- */
-  const yaGoods = (s) => cnt(given(s, 'ya'))
-  const claimQ = (s) => (given(s, 'xy').b > 0 ? 1 : 0)
+  const yaLeft = (s) => (s.ev.e_ya === 'yes' ? each(() => 0) : given(s, 'ya'))
+  const yaGoods = (s) => cnt(yaLeft(s))
+  const claimQ = (s) => (given(s, 'xy').b > 0 && s.ev.e_claim !== 'no' ? 1 : 0)
+  /* 小魚媽那一包真的退了錢 */
+  const claimed = (s) => (s.done.claim && s.rf === 'yes' ? claimQ(s) : 0)
   const queue = (s) => { const t = table(s); return ['ah', 'me', 'lz'].map((i) => orders(s, 'h').find((x) => x.id === i)).filter((x) => x && cnt(t[x.id]) > 0) }
   const rest = (s) => { const t = table(s); const q = queue(s).map((x) => x.id); return orders(s, 'h').filter((x) => cnt(t[x.id]) > 0 && !q.includes(x.id)) }
   /* 收攤了沒：不可以用 cur() 判斷，否則會互相呼叫 */
-  const packed = (s) => !!s.done.fetch && !!s.done.remind
-  const took = (s, x) => { const i = queue(s).findIndex((y) => y.id === x.id); return i >= 0 ? !!s.done.redeem || i < s.k : x.id === 'ya' ? false : packed(s) }
+  const packed = (s) => !!s.done.fetch && !!s.done.remind && (!!s.done.e_ya || !cnt(given(s, 'ya')))
+  const took = (s, x) => { const i = queue(s).findIndex((y) => y.id === x.id); return i >= 0 ? !!s.done.redeem || i < s.k : x.id === 'ya' && s.ev.e_ya !== 'yes' ? false : packed(s) }
 
   /* ---------- 錢 ---------- */
-  const banks = (s) => orders(s).filter((x) => x.pay === 'bank' && x.id !== 'zm' && cnt(lineAll(s, x)) > 0)
+  const banks = (s) => orders(s).filter((x) => x.pay === 'bank' && !(x.id === 'zm' && s.ev.e_pay !== 'ok') && !(x.me && s.nopay) && cnt(lineAll(s, x)) > 0)
   const refunds = (s) => (s.done.short ? losses(s).filter((x) => x.pay === 'bank').map((x) => ({ ...x, back: amt(x.less) })) : [])
-  const cashers = (s, h) => { const t = table(s); return orders(s, h).filter((x) => x.pay === 'cash' && cnt(t[x.id]) > 0 && !(x.id === 'ya' && packed(s))).map((x) => ({ ...x, g: t[x.id] })) }
+  const cashers = (s, h) => { const t = table(s); return orders(s, h).filter((x) => x.pay === 'cash' && cnt(t[x.id]) > 0 && !(x.id === 'ya' && packed(s) && yaGoods(s))).map((x) => ({ ...x, g: t[x.id] })) }
   const cashOf = (s, h) => sum(cashers(s, h), (x) => amt(x.g))
-  const out = (s, h) => { const g = hostGoods(s, h); const n = h === 'h' && packed(s) ? given(s, 'ya') : each(() => 0); return each((k) => g[k] - n[k]) }
+  const out = (s, h) => { const g = hostGoods(s, h); const n = h === 'h' && packed(s) ? yaLeft(s) : each(() => 0); return each((k) => g[k] - n[k]) }
   /* 團主算分潤的份數：沒拿走的、退掉的都不算 */
-  const paidQ = (s, h) => { const q = out(s, h); return h === 'h' && s.done.claim && claimQ(s) ? { ...q, b: q.b - 1 } : q }
+  const paidQ = (s, h) => { const q = out(s, h); return h === 'h' && claimed(s) ? { ...q, b: q.b - 1 } : q }
   const hostPay = (s, h) => { const q = paidQ(s, h); return sum(KS, (k) => q[k] * P[k].share) }
   const supPay = (s, who) => sum(KS.filter((k) => P[k].by === who), (k) => good(s, k) * P[k].cost)
   /* 確定不夠分、但還沒按分配的時候，先照規則扣好再算，免得看起來少貨反而多賺 */
@@ -108,7 +120,7 @@
     const bank = sum(orders(s).filter((x) => x.pay === 'bank'), (x) => amt(lineAll(s, x)))
     const cash = sum(HK, (h) => cashOf(s, h))
     const back = sum(refunds(s), (x) => x.back)
-    const claim = s.done.claim && claimQ(s) ? P.b.price : 0
+    const claim = claimed(s) ? P.b.price : 0
     const paid = bank + cash - back - claim
     const sup = supPay(s, 'sup'), chun = supPay(s, 'chun'), hosts = sum(HK, (h) => hostPay(s, h))
     const inQ = each((k) => good(s, k)), outQ = plus(HK.map((h) => (s.done.claim ? out(s, h) : hostGoods(s, h)))), keep = each((k) => inQ[k] - outQ[k])
@@ -121,44 +133,64 @@
     { id: 'hostopen', role: 'host', t: '選取貨地點', at: [1, '10:30'] },
     { id: 'share', role: 'host', t: '分享到群組', at: [1, '10:40'] },
     { id: 'join', role: 'cust', t: '跟團', at: [2, '12:20'] },
-    { id: 'cancelreq', role: 'host', t: '回覆取消申請', at: [4, '09:10'] },
+    { id: 'e_me', role: 'fate', for: (s) => s.role === 'cust', t: '等收單', at: [3, '19:00'], ask: '跟團之後，你想怎樣？', opts: (s) => [['keep', '留著，等成團'], cnt(s.q) > 1 && ['less', '改成少一份'], ['cx', '不要了，取消']], def: 'keep' },
+    { id: 'e_cx', role: 'fate', for: ['hq', 'host'], t: '收單前一刻', at: [4, '09:00'], ask: '週日收單前，有人想取消嗎？', opts: [['yes', '佳佳想取消'], ['no', '沒有人取消']], def: 'yes' },
+    { id: 'cancelreq', role: 'host', t: '回覆取消申請', at: [4, '09:10'], when: (s) => s.ev.e_cx !== 'no' },
     { id: 'close', role: 'hq', t: '結團', at: [4, '20:05'] },
     { id: 'pay', role: 'cust', t: '匯款', at: [4, '20:40'], when: (s) => s.pay === 'bank' && amt(myLine(s)) > 0 },
+    { id: 'e_pay', role: 'fate', for: ['hq', 'host'], t: '大家去匯款', at: [6, '09:00'], ask: '大家有準時匯款嗎？', opts: [['ok', '都匯了，金額也對'], ['late', '志明沒匯'], ['mix', '志明沒匯，美玲少匯 100 元']], def: 'mix' },
     { id: 'check', role: 'hq', t: '核對匯款', at: [6, '09:30'] },
-    { id: 'gap', role: 'hq', t: '處理沒付款的', at: [7, '09:00'] },
+    { id: 'gap', role: 'hq', t: '處理沒付款的', at: [7, '09:00'], when: (s) => s.ev.e_pay !== 'ok' },
     { id: 'order', role: 'hq', t: '叫貨', at: [7, '09:40'] },
+    { id: 'e_stock', role: 'fate', for: (s) => s.role !== 'cust' || (!gone(s) && myLine(s).a > 0), t: '看供應商有多少貨', at: [7, '10:00'], ask: (s) => (s.role === 'sup' ? '你的冷凍庫，貨夠嗎？' : s.role === 'cust' ? '貨夠大家分嗎？' : '山頂牧場的貨夠嗎？'), opts: (s) => [['full', '都夠'], ['less', s.role === 'cust' ? '肋排不夠，要用分的' : '肋排少 1 箱'], ['none', '肋排完全沒貨']], def: 'less' },
     { id: 'reply', role: 'sup', t: '回覆數量', at: [7, '10:20'] },
     { id: 'ship', role: 'sup', t: '出貨', at: [12, '08:00'] },
+    { id: 'e_dmg', role: 'fate', for: (s) => s.role === 'hq' || (s.role === 'sup' && s.sup.b > 0), t: '貨送到', at: [13, '13:40'], ask: '貨送到時，有沒有壞的？', opts: (s) => [['ok', '都好好的'], s.role === 'hq' && ['crush', '燒賣壓壞 3 盒'], s.sup.b > 0 && ['melt', '雞腿有 1 箱退冰']], def: 'crush' },
     { id: 'receive', role: 'hq', t: '點收', at: [13, '14:00'] },
+    { id: 'e_more', role: 'fate', for: ['hq'], t: '問供應商能不能補', at: [13, '14:30'], ask: '打去問了，今天補得到嗎？', opts: [['yes', '補得到，下午就送來'], ['no', '補不到']], def: 'no', when: (s) => s.ask === 'try' },
     { id: 'short', role: 'hq', t: '分配不夠的貨', at: [13, '14:20'], when: (s) => s.done.receive && anyLack(s) },
     { id: 'refund', role: 'hq', t: '退款', at: [13, '14:40'], when: (s) => refunds(s).length > 0 },
     { id: 'hand', role: 'hq', t: '分裝給團主', at: [13, '15:00'] },
+    { id: 'e_fetch', role: 'fate', for: ['hq'], t: '小慧來領貨', at: [13, '16:50'], ask: '小慧來領貨，數量對嗎？', opts: [['ok', '數量對，帶走了'], ['miss', '小慧說少了 1 份']], def: 'ok' },
     { id: 'fetch', role: 'host', t: '領貨', at: [13, '17:00'] },
     { id: 'fixmiss', role: 'hq', t: '補給團主', at: [13, '17:05'], when: (s) => s.miss },
     { id: 'ready', role: 'host', t: '通知取貨', at: [13, '17:30'] },
     { id: 'show', role: 'cust', t: '去取貨', at: [13, '18:10'], when: (s) => cnt(mine(s)) > 0 },
     { id: 'redeem', role: 'host', t: '發貨收錢', at: [13, '18:12'], when: (s) => queue(s).length > 0 },
     { id: 'remind', role: 'host', t: '提醒還沒來的', at: [14, '12:00'] },
+    { id: 'e_ya', role: 'fate', for: ['hq', 'host'], t: '等到收攤', at: [14, '20:00'], ask: '收攤前，雅婷有來拿嗎？', opts: [['yes', '來拿了，錢也付了'], ['no', '沒來，電話也沒接']], def: 'no', when: (s) => cnt(given(s, 'ya')) > 0 },
     { id: 'last', role: 'host', t: '收攤清點', at: [14, '20:10'], when: (s) => yaGoods(s) > 0 },
+    { id: 'e_claim', role: 'fate', for: ['hq', 'host'], t: '大家回家打開', at: [15, '09:00'], ask: '有人說東西有問題嗎？', opts: [['yes', '小魚媽的雞腿袋子破了'], ['no', '沒有，都說好吃']], def: 'yes', when: (s) => given(s, 'xy').b > 0 },
     { id: 'claim', role: 'hq', t: '收退貨、退款', at: [15, '09:30'], when: (s) => yaGoods(s) > 0 || claimQ(s) > 0 },
     { id: 'remit', role: 'host', t: '匯回現金', at: [15, '10:00'], when: (s) => cashOf(s, 'h') > 0 },
+    { id: 'e_late', role: 'fate', for: ['hq'], t: '等團主匯現金', at: [15, '18:00'], ask: '團主都準時匯回現金嗎？', opts: [['no', '三位都匯了'], ['yes', '阿德還沒匯']], def: 'yes', when: (s) => cashOf(s, 'd') > 0 },
     { id: 'remitok', role: 'hq', t: '確認現金', at: [15, '18:05'] },
-    { id: 'late', role: 'hq', t: '處理晚匯的團主', at: [16, '10:00'], when: (s) => cashOf(s, 'd') > 0 },
+    { id: 'late', role: 'hq', t: '處理晚匯的團主', at: [16, '10:00'], when: (s) => cashOf(s, 'd') > 0 && s.ev.e_late !== 'no' },
     { id: 'payout', role: 'hq', t: '付款結清', at: [28, '10:00'] },
   ]
   const IX = Object.fromEntries(BEATS.map((b, i) => [b.id, i]))
   const live = (s, b) => !b.when || !!b.when(s)
   const cur = memo((s) => { for (const b of BEATS) { if (!s.done[b.id] && live(s, b)) return b } return null })
-  const plan = (s) => BEATS.filter((b) => s.done[b.id] || live(s, b))
+  const plan = (s) => BEATS.filter((b) => b.role !== 'fate' && (s.done[b.id] || live(s, b)))
   const finished = (s, role) => !BEATS.some((b) => b.role === role && !s.done[b.id] && live(s, b))
   const DAY = ['週三', '週四', '週五', '週六', '週日', '週一', '週二']
   const clock = (s) => {
     const b = (s.view === 'result' && s.last && BEATS[IX[s.last]]) || cur(s) || BEATS[BEATS.length - 1]
-    return b.id === 'payout' ? '下個月初' : `第 ${b.at[0]} 天・${DAY[b.at[0] % 7]} ${b.at[1]}`
+    return b.id === 'payout' ? '下個月初' : `第 ${b.at[0]} 天・${DAY[b.at[0] % 7]} ${b.id === 'short' && s.done.e_more ? '14:35' : b.at[1]}`
   }
 
   /* ---------- 動作 ---------- */
-  const clone = (s) => ({ ...s, done: { ...s.done }, q: { ...s.q }, sup: s.sup && { ...s.sup }, good: s.good && { ...s.good } })
+  /* 分岔：接下來會怎樣，由玩的人選。跟這個身份無關的，直接照預設走 */
+  const asks = (s, b) => (Array.isArray(b.for) ? b.for.includes(s.role) : b.for(s))
+  const fork = (s) => { const b = cur(s); return b && b.role === 'fate' ? { id: b.id, ask: typeof b.ask === 'function' ? b.ask(s) : b.ask, opts: (typeof b.opts === 'function' ? b.opts(s) : b.opts).filter(Boolean) } : null }
+  function choose(s0, v) {
+    const s = clone(s0), b = cur(s0)
+    s.ev[b.id] = v; s.done[b.id] = true; s.last = null; s.view = 'home'; s.sub = 0
+    if (b.id === 'e_me' && v === 'less') { const k = KS.slice().sort((x, y) => s.q[y] - s.q[x])[0]; s.q[k]-- }
+    if (b.id === 'e_more') { s.ask = v; if (v === 'yes') { s.more = each((k) => lack(s0, k)); s.good = each((k) => s0.good[k] + s.more[k]) } }
+    return s
+  }
+  const clone = (s) => ({ ...s, ev: { ...s.ev }, done: { ...s.done }, q: { ...s.q }, sup: s.sup && { ...s.sup }, good: s.good && { ...s.good } })
   const finish = (s, id) => {
     s.done[id] = true; s.last = id; s.view = 'result'; s.sub = 0; s.adjust = false; s.copied = ''; s.recap = ''; s.find = 'qr'
     /* 顧客給團主看取貨碼，團主當場就發貨 */
@@ -194,7 +226,14 @@
       case 'role': s.role = v; s.view = 'home'; s.sub = 0; s.sheet = null; s.adjust = false; s.recap = ''; return s
       case 'q': { if (!on('join') || !k) return s; const n = lim(s.q[k] + d, 0, 5); if (cnt(s.q) - s.q[k] + n > 0) s.q[k] = n; return s }
       case 'pay': if (on('join')) s.pay = v; return s
-      case 'gap': if (on('gap')) s.gap = v; return s
+      case 'gap': if (on('gap') && ['drop', 'absorb', 'void'].includes(v)) s.gap = v; return s
+      case 'low': if (on('open')) s.low = v; return s
+      case 'pl': if (on('hostopen')) s.pl = v; return s
+      case 'rf': if (on('claim')) s.rf = v; return s
+      case 'link': if (on('share')) { s.sh = 'link'; return finish(s, 'share') } return s
+      case 'nopay': if (on('pay')) { s.nopay = true; return finish(s, 'pay') } return s
+      case 'ask': if (on('short') && !s.ask) { s.ask = 'try'; s.view = 'home'; s.sub = 0; s.last = null } return s
+      case 'fate': { const f = fork(s0); return f && f.opts.some(([x]) => x === v) ? choose(s0, v) : s }
       case 'sup': { if (!on('reply') || !k) return s; const n = lim(s.sup[k] + d, 0, canGive(s, k)); if (s.sup.a + s.sup.b - s.sup[k] + n > 0) s.sup[k] = n; return s }
       case 'adjust': if (on('receive')) s.adjust = true; return s
       case 'good': if (on('receive') && k) s.good[k] = lim(s.good[k] + d, Math.ceil(arrive(s, k) / 2), arrive(s, k)); return s
@@ -207,19 +246,21 @@
       case 'continue': s.view = turn ? 'task' : 'home'; s.sub = 0; return s
       case 'auto':
         if (!b) return s
+        if (b.role === 'fate') return choose(s0, b.def)
         if (b.id === 'redeem') s.k = 9
+        if (b.id === 'fetch' && s.ev.e_fetch === 'miss') s.miss = true
         s.done[b.id] = true; s.last = null; s.view = 'home'; s.sub = 0; s.adjust = false; return s
     }
     return s
   }
-  /* 輪到回覆與點收時，先帶好預設值：肋排只剩 4 箱、燒賣壓壞 3 盒 */
+  /* 輪到回覆與點收時，先帶好預設值：照分岔選的結果 */
   const prep = (s) => {
     const b = cur(s); s = { ...s }
     if (b && b.id === 'reply' && !s.sup) s.sup = { a: canGive(s, 'a'), b: canGive(s, 'b') }
-    if (b && b.id === 'receive' && !s.good) s.good = { a: arrive(s, 'a'), b: arrive(s, 'b'), c: Math.max(0, arrive(s, 'c') - CRUSH) }
+    if (b && b.id === 'receive' && !s.good) s.good = { a: arrive(s, 'a'), b: Math.max(0, arrive(s, 'b') - (s.ev.e_dmg === 'melt' ? P.b.box : 0)), c: Math.max(0, arrive(s, 'c') - (s.ev.e_dmg === 'crush' ? CRUSH : 0)) }
     return s
   }
-  const step = (s, a, v) => prep({ ...act(s, a, v) })
-  const start = (role) => { let s = prep(fresh(role)); const first = { hq: 'open', host: 'hostopen', cust: 'join', sup: 'reply' }[role]; while (cur(s) && cur(s).id !== first) s = step(s, 'auto'); return s }
-  return { KS, P, HOSTS, HK, ORD, BEATS, SHORTPAY, STOCK, money, sum, each, fresh, start, step, cur, plan, finished, clock, me, orders, off, atClose, formed, unformed, lineAll, demand, base, joined, need, boxes, arrive, good, lack, anyLack, table, given, amt, cnt, plus, hostGoods, losses, mine, myLine, banks, refunds, yaGoods, claimQ, queue, rest, packed, took, cashers, cashOf, hostPay, paidQ, canGive, supPay, ledger }
+  const step = (s, a, v) => { let x = prep({ ...act(s, a, v) }), b; while ((b = cur(x)) && b.role === 'fate' && !x.all && !asks(x, b)) x = prep({ ...choose(x, b.def) }); return x }
+  const start = (role) => { let s = prep(fresh(role)); const first = { hq: 'open', host: 'hostopen', cust: 'join', sup: 'e_stock' }[role]; while (cur(s) && cur(s).id !== first) s = step(s, 'auto'); return s }
+  return { KS, P, HOSTS, HK, ORD, BEATS, SHORTPAY, moq, stk, voided, reach, gone, yaLeft, claimed, fork, money, sum, each, fresh, start, step, cur, plan, finished, clock, me, orders, off, atClose, formed, unformed, lineAll, demand, base, joined, need, boxes, arrive, good, lack, anyLack, table, given, amt, cnt, plus, hostGoods, losses, mine, myLine, banks, refunds, yaGoods, claimQ, queue, rest, packed, took, cashers, cashOf, hostPay, paidQ, canGive, supPay, ledger }
 })

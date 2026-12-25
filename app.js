@@ -32,7 +32,7 @@
   const met = new Set()
   /* 只記操作，不記任何輸入內容 */
   const T0 = Date.now()
-  const log = { id: Math.random().toString(36).slice(2, 8), from: '', roles: {}, miss: [], stuck: [], slow: {}, moves: 0, sent: false, t: 0 }
+  const log = { id: Math.random().toString(36).slice(2, 8), from: '', roles: {}, miss: [], stuck: [], slow: {}, path: [], moves: 0, sent: false, t: 0 }
   const seen = []
   let at = '', atT = Date.now()
   const mark = () => {
@@ -61,17 +61,25 @@
     cut()
     if (focus) { const h = $('h1[tabindex],h2[tabindex]', $('.panel', app) || app); if (h) h.focus({ preventScroll: true }) }
   }
-  const nextMine = () => { let x = s, g = 0; while (E.cur(x) && E.cur(x).role !== s.role && g++ < 40) x = E.step(x, 'auto'); return E.cur(x) }
+  /* 往後看：下一次輪到自己，或是下一個要選的分岔 */
+  const ahead = () => { let x = s, g = 0; while (E.cur(x) && E.cur(x).role !== s.role && E.cur(x).role !== 'fate' && g++ < 40) x = E.step(x, 'auto'); return x }
+  /* 走過的選擇，可以退回去換一個 */
+  const forks = []
+  let entry = null, picked = false
+  const CHOICE = '[role=radio],[data-act=num],[data-act=q],[data-act=sup],.alt:not([data-act=find]):not([data-act=adjust])'
+  const undo = () => (forks.length ? '<button data-c="undo">回上一個選擇</button>' : '')
   function drawCoach() {
     coach.className = ''
-    const c = E.cur(s); const mine = c && c.role === s.role; const wait4 = onMain() && s.role === 'cust' && !s.done.redeem; const fin = E.finished(s, s.role)
+    const c = E.cur(s); const mine = c && c.role === s.role; const wait4 = onMain() && s.role === 'cust' && !s.done.redeem && !E.gone(s); const fin = E.finished(s, s.role)
     if (busy) { coach.innerHTML = '<p class="run">其他人正在接力…</p>'; return }
     if (s.view === 'result') { coach.innerHTML = '<p><b>這一步完成了</b></p>'; return }
     if (mine) { coach.innerHTML = `<p><b>輪到你</b>${log.moves < 2 ? '照你覺得對的按就好' : ''}</p><button data-c="stuck">我卡住了</button>`; return }
-    if (!c) { coach.innerHTML = `<p><b>${onMain() ? '整檔團' : '這一段'}走完了</b></p><button data-c="other">再玩別的</button><button class="hot" data-c="rate">告訴我們好不好用</button>`; coach.className = 'tall'; return }
+    if (!c) { coach.innerHTML = `<p><b>${onMain() ? '整檔團' : '這一段'}走完了</b></p>${undo() || '<button data-c="again">從頭再走</button>'}<button data-c="other">再玩別的</button><button class="hot" data-c="rate">告訴我們好不好用</button>`; coach.className = 'tall'; return }
+    const x = ahead(), fk = E.fork(x), who = c.role !== 'fate' ? `<button data-c="take">看${RN[c.role]}怎麼做</button>` : ''
+    if (fk) { const e = $('.wait .eye', app); if (e) e.textContent = '接下來會怎樣，下面選一個'; coach.innerHTML = `<p><small>你來選，後面會不一樣</small><b>${fk.ask}</b></p><div class="paths">${fk.opts.map(([k, t]) => `<button data-c="path" data-v="${k}"><span>${t}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('')}</div>${who}${undo()}`; coach.className = 'tall fork'; return }
     if (fin && !wait4) { coach.innerHTML = s.role === 'cust' || !onMain() ? '<p><b>你的部分走完了</b></p><button data-c="ff">看後面怎麼收尾</button><button class="hot" data-c="rate">告訴我們好不好用</button>' : `<p><b>你的部分走完了</b></p><button data-c="rate">先去評分</button><button class="hot" data-c="ff">${s.role === 'hq' ? '看後面怎麼收尾' : '看錢有沒有進來'}</button>`; coach.className = 'tall'; return }
-    const nx = nextMine()
-    coach.innerHTML = `<p>這段是${RN[c.role]}的事，你不用做</p><button data-c="take">看${RN[c.role]}怎麼做</button><button class="hot" data-c="ff">${nx ? (onMain() && JUMP[nx.id]) || `跳到${nx.t}` : '看後來怎麼了'}</button>`; coach.className = 'tall wait'
+    const nx = E.cur(x)
+    coach.innerHTML = `<p>這段是${RN[c.role]}的事，你不用做</p>${who}<button class="hot" data-c="ff">${nx ? (onMain() && JUMP[nx.id]) || `跳到${nx.t}` : '看後來怎麼了'}</button>`; coach.className = 'tall wait'
   }
   function drawSide() {
     const c = E.cur(s)
@@ -84,7 +92,11 @@
     const before = s.view + s.sub + s.k + s.adjust + s.sheet + (E.cur(s) || {}).id
     if (a === 'copy') { const t = v === 'acct' ? '000-0000-0000' : ''; if (navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {}) }
     log.moves++
-    s = E.step(s, a, v)
+    /* 自己在頁面上選的，也可以退回去重選 */
+    if (a === 'go' || a === 'continue') { entry = E.step(s, 'home'); picked = false }
+    if (s.view === 'task' && $(CHOICE, app)) picked = true
+    const old = s; s = E.step(s, a, v)
+    if (old.view === 'task' && picked && entry && (s.view === 'result' || (E.cur(s) || {}).id !== E.cur(old).id)) { forks.push(entry); picked = false }
     const moved = before !== s.view + s.sub + s.k + s.adjust + s.sheet + (E.cur(s) || {}).id
     /* 只有數字變動時不要整頁重來，焦點留在原本的按鈕 */
     paint(moved)
@@ -101,7 +113,7 @@
 
   function toast(t) { const d = $('#toast'); d.textContent = t; d.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => d.classList.remove('on'), 2600) }
   function stuck() {
-    log.stuck.push(`${E.cur(s).t}/${s.view === 'home' ? '首頁' : `第${s.sub + 1}頁`}`)
+    log.stuck.push(`${(E.cur(s) || {}).t}/${s.view === 'home' ? '首頁' : `第${s.sub + 1}頁`}`)
     if (s.sheet) { s = E.step(s, 'closesheet'); paint(true) }
     const b = $('[data-primary]', app); if (!b) return
     b.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' })
@@ -109,16 +121,18 @@
     toast(`按這個：「${b.textContent.trim()}」`)
   }
   /* 快轉：一棒一棒演給你看，直到輪到自己 */
-  async function forward(all) {
+  async function forward(all, v) {
     if (busy) return
+    if (v) forks.push(s)
     busy = true
     const r = $('#relay'); r.innerHTML = '<h2>接力中</h2><ol></ol>'; r.hidden = false; drawCoach()
     const wait = (ms) => new Promise((k) => setTimeout(k, calm || TEST ? 20 : ms))
     let n = 0; const ids = []
     for (;;) {
       const c = E.cur(s); if (!c) break
-      if (c.role === s.role && !all) break
-      if (onMain() && s.role === 'cust' && s.done.redeem && !all && n) break
+      if (c.role === 'fate' && v) { ids.push(c.id); s = E.step(s, 'fate', v); log.path.push(`${c.id}=${v}`); v = ''; n++; continue }
+      if (c.role === 'fate' || (c.role === s.role && !all)) break
+      if (onMain() && s.role === 'cust' && (s.done.redeem || E.gone(s)) && !all && n) break
       const li = document.createElement('li'); li.dataset.r = c.role; li.innerHTML = `${icon(c.role)}<span><b>${V.NAME[c.role]}</b>${c.t}</span>`
       $('ol', r).append(li); li.scrollIntoView({ block: 'nearest' }); await wait(620); li.classList.add('on'); await wait(180)
       ids.push(c.id); s = E.step(s, 'auto'); drawSide(); n++
@@ -131,6 +145,9 @@
     const k = b.dataset.c
     if (k === 'stuck') stuck()
     if (k === 'ff') forward(E.finished(s, s.role))
+    if (k === 'path') { log.moves++; forward(false, b.dataset.v) }
+    if (k === 'undo') { s = E.step(forks.pop(), 'recap', '回到剛才的選擇，換一個看看。'); paint(true) }
+    if (k === 'again') begin(s.role, ch.id)
     if (k === 'take') role(E.cur(s).role)
     if (k === 'rate') openRate()
     if (k === 'other') { $('#again').hidden = false; $('#again h2').focus() }
@@ -138,10 +155,10 @@
   const hello = (r) => { if (met.has(r)) return; met.add(r); s = E.step(s, 'recap', V.INTRO[r]) }
   /* 換身份時，說一下離開之後發生了什麼 */
   const left = {}
-  const did = () => E.plan(s).filter((b) => s.done[b.id]).map((b) => b.id)
+  const did = () => E.BEATS.filter((b) => s.done[b.id]).map((b) => b.id)
   function role(r) {
     if (busy || r === s.role) return
-    left[s.role] = did(); s = E.step(s, 'role', r)
+    left[s.role] = did(); forks.length = 0; s = E.step(s, 'role', r)
     if (met.has(r)) { const old = left[r] || []; s = E.step(s, 'recap', V.news(s, did().filter((x) => !old.includes(x)))) } else hello(r)
     paint(true)
   }
@@ -155,7 +172,7 @@
     if (!ch.roles.includes(r)) r = ch.roles[0]
     tabs(); at = ''; atT = Date.now()
     s = E.start(r); if (!log.from) log.from = onMain() ? r : `${ch.id}:${r}`
-    met.clear(); Object.keys(left).forEach((k) => delete left[k]); hello(r)
+    forks.length = 0; met.clear(); Object.keys(left).forEach((k) => delete left[k]); hello(r)
     $('#again').hidden = true; show('stage'); paint(true)
   }
   $('#pick').innerHTML = ORDER.map((r) => `<button data-role="${r}">${icon(r)}<span><b>${RN[r]}${r === 'cust' ? '<em>第一次玩選這個</em>' : ''}</b>${LINE[r]}</span><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('')
@@ -191,7 +208,7 @@
     $$('button', b.closest('fieldset')).forEach((x) => x.setAttribute('aria-checked', x === b))
     b.closest('fieldset').classList.remove('need'); $('#err').textContent = ''
   })
-  const record = () => { log.t = Math.round((Date.now() - T0) / 1000); return JSON.stringify({ v: 3, id: log.id, sec: log.t, from: log.from, roles: Object.fromEntries(Object.entries(log.roles).map(([k, r]) => [k, r.fin])), moves: log.moves, stuck: log.stuck, miss: log.miss, slow: log.slow, w: innerWidth }) }
+  const record = () => { log.t = Math.round((Date.now() - T0) / 1000); return JSON.stringify({ v: 4, id: log.id, sec: log.t, from: log.from, roles: Object.fromEntries(Object.entries(log.roles).map(([k, r]) => [k, r.fin])), moves: log.moves, path: log.path.slice(-40), stuck: log.stuck, miss: log.miss, slow: log.slow, w: innerWidth }) }
   const roleName = (k) => { const [a, b] = k.split(':'); return b ? `${CH.find((x) => x.id === a).name}（${RN[b]}）` : RN[a] }
   function payload(done) {
     const p = new URLSearchParams(); const put = (k, v) => { if (v !== '' && v != null) p.set(`entry.${F[k]}`, String(v)) }
