@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body data-at="welcome">
 <main id="welcome">
@@ -26,6 +26,8 @@
     <button id="resume" class="btn" hidden>接著剛才的玩</button>
     <p id="fresh" hidden>或是選一個身份，從頭玩：</p>
     <div id="pick"></div>
+    <h2>其他功能，各玩一小段</h2>
+    <div id="extra"></div>
     <p class="tell">我們會記下你走到哪一步、在哪裡停住，用來改進畫面。除非你在評分頁自己寫，不會記你的稱呼；電話和信箱都不會問。</p>
   </div>
 </main>
@@ -73,25 +75,23 @@
     <p>你的評分會直接用來改畫面。</p>
     <button id="share" class="btn">傳給朋友也試試</button>
     <h2>還想玩？</h2>
-    <div class="replay">
-      <button data-new="cust">當顧客</button><button data-new="host">當團主</button><button data-new="hq">當總部</button><button data-new="sup">當供應商</button>
-    </div>
+    <div class="replay"></div>
   </div>
 </main>
 
-<div id="again" hidden role="dialog" aria-modal="true" aria-label="換個身份再玩">
+<div id="again" hidden role="dialog" aria-modal="true" aria-label="再玩別的">
   <button class="veil" data-close aria-label="關閉"></button>
   <div class="panel">
-    <h2 tabindex="-1">換個身份再玩</h2>
-    <div class="replay">
-      <button data-new="cust">當顧客</button><button data-new="host">當團主</button><button data-new="hq">當總部</button><button data-new="sup">當供應商</button>
-    </div>
+    <h2 tabindex="-1">再玩別的</h2>
+    <div class="replay"></div>
     <button class="alt" data-close>先不要</button>
   </div>
 </div>
 <div id="toast" role="status"></div>
-<script src="engine.js?v=4"></script>
-<script src="views.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="engine.js?v=5"></script>
+<script src="views.js?v=5"></script>
+<script src="mini.js?v=5"></script>
+<script src="chapters.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

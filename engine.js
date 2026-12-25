@@ -154,7 +154,7 @@
   const DAY = ['週三', '週四', '週五', '週六', '週日', '週一', '週二']
   const clock = (s) => {
     const b = (s.view === 'result' && s.last && BEATS[IX[s.last]]) || cur(s) || BEATS[BEATS.length - 1]
-    return b.id === 'payout' ? '月底' : `第 ${b.at[0]} 天・${DAY[b.at[0] % 7]} ${b.at[1]}`
+    return b.id === 'payout' ? '下個月初' : `第 ${b.at[0]} 天・${DAY[b.at[0] % 7]} ${b.at[1]}`
   }
 
   /* ---------- 動作 ---------- */

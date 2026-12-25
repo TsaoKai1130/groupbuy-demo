@@ -76,19 +76,19 @@
     },
     hostopen: {
       now: () => ['有新的團，要開嗎？', '三樣菜：豬肋排、雞腿排、燒賣。', '看看這檔'],
-      task: () => page('在這裡發貨，對嗎？', `${rows(row('取貨地點', '安和街口自取點', '好日子路 8 號騎樓，跟上次一樣'), row('可以來拿的時間', '每天 14:00～20:00'), row('收單到', '週日 晚上 8:00'))}${sec('每賣一份，你賺')}${lns((k) => ln(k, `賣 ${P[k].price} 元，滿 ${u(k, P[k].moq)}才成團`, num(P[k].share, '元')))}${note('沒滿的那一樣不成團，也不收錢，其他照常。開團後地點就固定。')}`, big('對，開團', 'do')),
+      task: () => page('在這裡發貨，對嗎？', `${rows(row('取貨地點', '向陽街口自取點', '好日子路 8 號騎樓，跟上次一樣'), row('可以來拿的時間', '每天 14:00～20:00'), row('收單到', '週日 晚上 8:00'))}${sec('每賣一份，你賺')}${lns((k) => ln(k, `賣 ${P[k].price} 元，滿 ${u(k, P[k].moq)}才成團`, num(P[k].share, '元')))}${note('沒滿的那一樣不成團，也不收錢，其他照常。開團後地點就固定。')}`, big('對，開團', 'do')),
       res: () => ['開團成功', '還沒有人知道這檔團，去跟鄰居說一聲。'],
     },
     share: {
       now: () => ['把團傳到 LINE 群組', '鄰居看到卡片，就能跟團。', '去分享'],
-      task: () => page('鄰居會看到這張卡', `<div class="chat"><div class="msg">${trio}<h3>${TITLE}</h3><p>${KS.map((k) => `${P[k].n}（${P[k].spec}）${P[k].price} 元`).join('<br>')}<br>都是冷凍的，週日晚上 8:00 截止</p><span class="fake">我要 +1</span></div></div>${note('這是預覽，傳出去之後鄰居才能按。')}`, big('傳到「安和街鄰居團」', 'do')),
+      task: () => page('鄰居會看到這張卡', `<div class="chat"><div class="msg">${trio}<h3>${TITLE}</h3><p>${KS.map((k) => `${P[k].n}（${P[k].spec}）${P[k].price} 元`).join('<br>')}<br>都是冷凍的，週日晚上 8:00 截止</p><span class="fake">我要 +1</span></div></div>${note('這是預覽，傳出去之後鄰居才能按。')}`, big('傳到「向陽街鄰居團」', 'do')),
       res: () => ['傳出去了', '鄰居跟團後，數量會自己更新在首頁。'],
     },
     join: {
       now: () => ['', '', '我要 +1'],
       task: (s) => s.sub === 0
         ? page('你要什麼？', `${note('先幫你放了兩樣，自己加減就好。')}${lns((k) => { const n = E.base(k) + s.q[k]; const d = P[k].moq - n; return ln(k, `${P[k].price} 元／${P[k].u}<br>${d > 0 ? `<em>大家還差 ${u(k, d)}才夠</em>` : s.q[k] && E.base(k) < P[k].moq ? '加上你就夠了' : '大家訂的夠了'}`, mstep(k, 'q', s.q[k], P[k].u, cnt(s.q) === s.q[k] ? 1 : 0, 5)) })}${note(`${cnt(s.q) === 1 ? '至少要留一份。' : ''}還沒送出，下一頁再確認。截止後總部確認才算成團，沒成團的那一樣不收錢。`)}`, big(`一共 ${$(amt(s.q))}，下一步`, 'next'))
-        : page('確認一下', `${rows(...has(s.q).map((k) => row(P[k].n, $(s.q[k] * P[k].price), u(k, s.q[k]))), row('一共', $(amt(s.q))), row('去哪拿', '安和街口自取點', '貨到了，團主會在群組說'))}${opts('成團後怎麼付？', 'pay', s.pay, [['cash', '取貨時付現金', '到現場再付給團主'], ['bank', '匯款', '成團後才匯，期限前匯就好']])}`, big('確認送出', 'do')),
+        : page('確認一下', `${rows(...has(s.q).map((k) => row(P[k].n, $(s.q[k] * P[k].price), u(k, s.q[k]))), row('一共', $(amt(s.q))), row('去哪拿', '向陽街口自取點', '貨到了，團主會在群組說'))}${opts('成團後怎麼付？', 'pay', s.pay, [['cash', '取貨時付現金', '到現場再付給團主'], ['bank', '匯款', '成團後才匯，期限前匯就好']])}`, big('確認送出', 'do')),
       res: (s) => ['跟團成功', '現在不用付錢。', ['週日晚上 8:00 截止，總部確認後就成團', s.pay === 'bank' ? '成團後，這裡會請你匯款' : '不用先付，取貨時帶現金', '貨到了，這裡會出現取貨碼']],
     },
     cancelreq: {
@@ -123,7 +123,7 @@
     },
     order: {
       now: (s) => ['跟 2 家供應商叫貨', `一共 ${sum(KS, (k) => E.boxes(s, k))} 箱，三位團主的數量已經加好、換成箱了。`, '看叫貨單'],
-      task: (s) => page('叫貨單，一家一張', `${SUPS.map(([w, n]) => `${sec(n)}${lns((k) => { const b = E.boxes(s, k) * P[k].box; const x = b - E.need(s, k); return ln(k, `要 ${u(k, E.need(s, k))}，一箱 ${P[k].box} ${P[k].u}${s.gap === 'absorb' && E.need(s, k) > E.demand(s, k) ? `<br>其中 ${u(k, E.need(s, k) - E.demand(s, k))}是你要自己賣的` : ''}${x ? `<br>會多 ${u(k, x)}，留在你這` : ''}`, num(E.boxes(s, k), '箱', u(k, b))) }, KS.filter((k) => P[k].by === w))}${rows(row('貨款', $(sum(KS.filter((k) => P[k].by === w), (k) => E.boxes(s, k) * P[k].box * P[k].cost))))}`).join('')}${note('月底結帳時再付。')}`, big('兩張都傳出去', 'do')),
+      task: (s) => page('叫貨單，一家一張', `${SUPS.map(([w, n]) => `${sec(n)}${lns((k) => { const b = E.boxes(s, k) * P[k].box; const x = b - E.need(s, k); return ln(k, `要 ${u(k, E.need(s, k))}，一箱 ${P[k].box} ${P[k].u}${s.gap === 'absorb' && E.need(s, k) > E.demand(s, k) ? `<br>其中 ${u(k, E.need(s, k) - E.demand(s, k))}是你要自己賣的` : ''}${x ? `<br>會多 ${u(k, x)}，留在你這` : ''}`, num(E.boxes(s, k), '箱', u(k, b))) }, KS.filter((k) => P[k].by === w))}${rows(row('貨款', $(sum(KS.filter((k) => P[k].by === w), (k) => E.boxes(s, k) * P[k].box * P[k].cost))))}`).join('')}${note('下個月初結帳時再付。')}`, big('兩張都傳出去', 'do')),
       res: () => ['叫貨單傳出去了', '供應商從 LINE 打開就能回覆，不用登入。'],
     },
     reply: {
@@ -135,7 +135,7 @@
     ship: {
       now: (s) => [`把 ${s.sup.a + s.sup.b} 箱送去${SHOP}`, '週二下午要到。', '準備出貨'],
       task: (s) => page('送出前，看一下這三件', `${todo([['a', 'b'].filter((k) => s.sup[k]).map((k) => `${P[k].s} ${s.sup[k]} 箱`).join('、'), '數一下箱數'], ['保持冷凍', '零下 18 度'], ['有效日期標明年 6 月', `試玩先幫你填好了，${SHOP}也看得到`])}${rows(row('怎麼送', '冷凍貨運', '單號試玩已填好'), row('送到', `${SHOP}倉庫`, '週二 下午要到'))}`, big('貨送出了', 'do')),
-      res: () => ['出貨了', `你的部分完成了。${SHOP}點收後，貨款月底一起結。`],
+      res: () => ['出貨了', `你的部分完成了。${SHOP}點收後，貨款下個月初一起結。`],
     },
     receive: {
       now: (s) => { const l = KS.filter((k) => s.sup && P[k].by === 'sup' && s.sup[k] < E.boxes(s, k)); return ['兩家的貨都到了', `${l.length ? `${l.map((k) => `${P[k].s}少 ${E.boxes(s, k) - s.sup[k]} 箱`).join('、')}，燒賣有一箱壓到，要看一下。` : '燒賣有一箱壓到，要看一下。'}`, '開始點收'] },
@@ -171,11 +171,11 @@
     },
     ready: {
       now: () => ['放好了，就通知大家來拿', '你按了之後，鄰居才看得到取貨碼。', '通知大家'],
-      task: (s) => page('傳到群組的話', `<div class="chat"><div class="msg text">貨到囉！安和街口自取點，今天和明天 14:00～20:00。<br>來之前先打開「我的訂單」，給我看取貨碼就好。選付現的，記得帶錢。${lostNames(s).length ? '<br>這次有的貨不夠，請先看一下訂單有沒有分到。' : ''}</div></div>${note('不寫誰買了什麼，保護鄰居的隱私。')}`, big('放好了，傳到群組', 'do')),
+      task: (s) => page('傳到群組的話', `<div class="chat"><div class="msg text">貨到囉！向陽街口自取點，今天和明天 14:00～20:00。<br>來之前先打開「我的訂單」，給我看取貨碼就好。選付現的，記得帶錢。${lostNames(s).length ? '<br>這次有的貨不夠，請先看一下訂單有沒有分到。' : ''}</div></div>${note('不寫誰買了什麼，保護鄰居的隱私。')}`, big('放好了，傳到群組', 'do')),
       res: () => ['大家可以來拿了', '有分到貨的人，訂單裡都看得到取貨碼。'],
     },
     show: {
-      now: (s) => ['可以去拿了', `安和街口自取點，週二、週三 14:00～20:00。<br>${s.pay === 'cash' ? `帶現金 ${$(amt(E.mine(s)))}。` : '你已經付過錢了。'}${lessText(s)}`, '拿出取貨碼'],
+      now: (s) => ['可以去拿了', `向陽街口自取點，週二、週三 14:00～20:00。<br>${s.pay === 'cash' ? `帶現金 ${$(amt(E.mine(s)))}。` : '你已經付過錢了。'}${lessText(s)}`, '拿出取貨碼'],
       task: (s) => page('給團主小慧看', `<div class="code"><svg viewBox="0 0 21 21" aria-hidden="true">${qr()}</svg><b>482 913</b></div>${rows(row('拿什麼', qt(E.mine(s)).replace(/、/g, '<br>')), row('現場付', s.pay === 'cash' ? $(amt(E.mine(s))) : '不用，已付款'))}`, '<p class="fakepay">假裝小慧已經看過，東西也拿到了。</p>' + big('小慧看過了，拿到了', 'do')),
       res: (s) => ['已取貨', `${qt(E.mine(s))}，${s.pay === 'cash' ? '付了' : '已付'} ${$(amt(E.mine(s)))}。`],
     },
@@ -191,7 +191,7 @@
     },
     remind: {
       now: (s) => [`還有 ${E.rest(s).length} 位沒來拿`, '今天晚上 8:00 收攤，提醒一聲。', '看看有誰'],
-      task: (s) => page(`還有 ${E.rest(s).length} 位沒來拿`, `<div class="chat"><div class="msg text">還沒來拿的鄰居，今天晚上 8:00 前都在安和街口，記得來喔！</div></div>${note('群組裡不會寫名字，下面的名單只有你看得到。')}<ul class="ppl">${E.rest(s).map((x) => `<li><b>${x.n}</b><span>${qt(E.given(s, x.id))}</span><em class="${x.pay === 'cash' ? '' : 'ok'}">${x.pay === 'cash' ? `收 ${$(amt(E.given(s, x.id)))}` : '已付款'}</em></li>`).join('')}</ul>`, big('傳到群組提醒', 'do')),
+      task: (s) => page(`還有 ${E.rest(s).length} 位沒來拿`, `<div class="chat"><div class="msg text">還沒來拿的鄰居，今天晚上 8:00 前都在向陽街口，記得來喔！</div></div>${note('群組裡不會寫名字，下面的名單只有你看得到。')}<ul class="ppl">${E.rest(s).map((x) => `<li><b>${x.n}</b><span>${qt(E.given(s, x.id))}</span><em class="${x.pay === 'cash' ? '' : 'ok'}">${x.pay === 'cash' ? `收 ${$(amt(E.given(s, x.id)))}` : '已付款'}</em></li>`).join('')}</ul>`, big('傳到群組提醒', 'do')),
       res: () => ['提醒了', '鄰居下午陸續來拿，跟昨天一樣一位一位發。到晚上 8:00 收攤。'],
     },
     last: {
@@ -219,10 +219,10 @@
     late: {
       now: (s) => [`阿德匯了 ${$(late(s))}`, '晚了一天，金額對得上。', '去核對'],
       task: (s) => page('阿德這一筆', `${list(tick(`阿德　${$(late(s))}`, `${E.cashers(s, 'd').length} 位付現的，跟銀行明細一樣`))}${note('確認之後，阿德就能再開新的團。')}`, big('收到了，確認', 'do')),
-      res: () => ['現金都回來了', '月底把該付的付掉，這檔就結清。'],
+      res: () => ['現金都回來了', '下個月初把該付的付掉，這檔就結清。'],
     },
     payout: {
-      now: () => ['月底了，把錢付出去', '付給 2 家供應商和 3 位團主，付完就結清。', '看看付多少'],
+      now: () => ['月初了，把錢付出去', '付給 2 家供應商和 3 位團主，付完就結清。', '看看付多少'],
       task: (s) => page('要匯出去的 5 筆', `${sec('供應商<small>只算點收時好的</small>')}${rows(...SUPS.map(([w, n]) => row(n, $(E.supPay(s, w)), KS.filter((k) => P[k].by === w && E.good(s, k)).map((k) => `${P[k].s} ${E.good(s, k)}×${P[k].cost}`).join('，'))))}${sec('團主<small>只算顧客拿到的</small>')}${rows(...HK.map((h) => row(HOSTS[h], $(E.hostPay(s, h)), KS.filter((k) => E.paidQ(s, h)[k]).map((k) => `${P[k].s} ${E.paidQ(s, h)[k]}×${P[k].share}`).join('，'))))}${rows(row('5 筆一共', $(E.ledger(s).sup + E.ledger(s).chun + E.ledger(s).hosts)))}${note('平常先用你的網路銀行匯出去，再回來按。')}`, fakepay + big('5 筆都匯好了', 'do')),
       res: () => ['結清了', '貨和錢都對得起來。'],
     },
@@ -231,16 +231,16 @@
 
   /* ---------- 等待：總部和團主看得到在等誰；顧客、供應商只看跟自己有關的 ---------- */
   const WAIT = {
-    open: '總部開新的團', hostopen: '小慧選取貨地點', share: '小慧分享到群組', join: '鄰居跟團', cancelreq: '小慧回覆佳佳', close: '總部結團', pay: '顧客匯款', check: '總部核對匯款', gap: '總部決定沒付款的怎麼辦', order: '總部叫貨', reply: '供應商回覆數量', ship: '供應商出貨', receive: '總部點收', short: '總部分配不夠的貨', refund: '總部退款', hand: '總部把貨裝好', fetch: '小慧來領貨', fixmiss: '總部補貨給小慧', ready: '小慧把貨放好', show: '小安來拿', redeem: '小慧發貨', remind: '小慧提醒大家', last: '小慧收攤', claim: '總部收退貨', remit: '小慧匯回現金', remitok: '總部確認現金', late: '總部確認阿德的錢', payout: '總部月底付款',
+    open: '總部開新的團', hostopen: '小慧選取貨地點', share: '小慧分享到群組', join: '鄰居跟團', cancelreq: '小慧回覆佳佳', close: '總部結團', pay: '顧客匯款', check: '總部核對匯款', gap: '總部決定沒付款的怎麼辦', order: '總部叫貨', reply: '供應商回覆數量', ship: '供應商出貨', receive: '總部點收', short: '總部分配不夠的貨', refund: '總部退款', hand: '總部把貨裝好', fetch: '小慧來領貨', fixmiss: '總部補貨給小慧', ready: '小慧把貨放好', show: '小安來拿', redeem: '小慧發貨', remind: '小慧提醒大家', last: '小慧收攤', claim: '總部收退貨', remit: '小慧匯回現金', remitok: '總部確認現金', late: '總部確認阿德的錢', payout: '總部下個月初付款',
   }
   /* 快轉過去發生了什麼：每種身份只聽得到跟自己有關的 */
   const NEWS = {
     hq: { share: () => '三位團主都分享了', join: () => '鄰居陸續跟團', cancelreq: (s) => (s.cx === 'yes' ? '佳佳取消了一份' : ''), pay: () => '小安說匯好了', reply: (s) => (s.sup.a < E.boxes(s, 'a') || s.sup.b < E.boxes(s, 'b') ? '山頂牧場的貨不夠' : '兩家都說有貨'), ship: () => '貨送出了', fetch: (s) => (s.miss ? '' : '三位團主都領走了'), redeem: () => '鄰居開始來拿貨', last: () => '雅婷沒來拿', remit: () => '小慧匯回現金' },
     host: { open: () => '總部開了新團', join: () => '小安也跟了', close: (s) => { const x = KS.filter((k) => !E.formed(s, 'h', k)); return x.length ? `${x.map((k) => P[k].s).join('、')}沒成團，其他成團了` : '你的三樣都成團了' }, gap: () => '志明沒付款，那份取消了', short: (s) => (lostNames(s).length ? `貨不夠，${lostLine(lostNames(s))}沒有` : ''), hand: (s) => (s.done.short ? '' : '總部把貨裝好了'), fixmiss: () => '總部把少的補給你了', claim: (s) => (E.claimQ(s) ? '小魚媽的雞腿破了 1 包，總部退了 320 元' : ''), remitok: () => '總部確認收到現金', payout: () => '總部匯了你賺的錢' },
-    cust: { share: () => '小慧分享了新團', close: () => '成團了', check: (s) => (s.pay === 'bank' ? '總部收到你的匯款' : ''), short: (s) => (cnt(less(s)) ? '這次貨不夠' : ''), refund: (s) => (s.pay === 'bank' && cnt(less(s)) ? '總部退款了' : ''), ready: (s) => (cnt(E.mine(s)) ? '貨到了，小慧說可以來拿' : ''), payout: () => '到月底了，這檔團全部結束' },
+    cust: { share: () => '小慧分享了新團', close: () => '成團了', check: (s) => (s.pay === 'bank' ? '總部收到你的匯款' : ''), short: (s) => (cnt(less(s)) ? '這次貨不夠' : ''), refund: (s) => (s.pay === 'bank' && cnt(less(s)) ? '總部退款了' : ''), ready: (s) => (cnt(E.mine(s)) ? '貨到了，小慧說可以來拿' : ''), payout: () => '到下個月初了，這檔團全部結束' },
     sup: { order: () => `${SHOP}傳來叫貨單`, receive: () => `${SHOP}點收好了`, payout: () => '貨款匯給你了' },
   }
-  const news = (s, ids) => { const l = ids.map((x) => NEWS[s.role][x] && NEWS[s.role][x](s)).filter(Boolean).slice(-3); return l.length ? `剛剛：${l.join('，')}。` : '' }
+  const news = (s, ids) => { const l = ids.map((x) => NEWS[s.role][x] && NEWS[s.role][x](s)).filter(Boolean).slice(-3); return l.length ? `最近：${l.join('，')}。` : '' }
   const INTRO = { hq: `你是${SHOP}的老闆：找貨、開團、收錢。`, host: '你是團主小慧。總部負責進貨，你負責揪鄰居、發貨。', cust: '你是鄰居小安，剛在 LINE 群組看到這則訊息。', sup: `你是山頂牧場。${SHOP}（就是總部）跟你叫貨。` }
 
   /* 進度：每種身份看自己的那幾段 */
@@ -259,7 +259,7 @@
 
   function home(s) {
     const b = E.cur(s); const r = s.role
-    const top = r === 'cust' && !s.done.join ? '<header class="top chatbar"><h1 tabindex="-1">安和街鄰居團（38）</h1></header>' : `<header class="top"><h1 tabindex="-1">${{ hq: SHOP, host: '小慧的團', cust: '我的訂單', sup: '山頂牧場的叫貨單' }[r]}</h1></header>`
+    const top = r === 'cust' && !s.done.join ? '<header class="top chatbar"><h1 tabindex="-1">向陽街鄰居團（38）</h1></header>' : `<header class="top"><h1 tabindex="-1">${{ hq: SHOP, host: '小慧的團', cust: '我的訂單', sup: '山頂牧場的叫貨單' }[r]}</h1></header>`
     const recap = s.recap ? `<p class="recap">${s.recap}</p>` : ''
     if (r === 'cust' && !s.done.join) return top + recap + chat(s)
     if (b && b.role === r) {
@@ -282,12 +282,12 @@
     if (r === 'sup') {
       if (!s.done.order) return ['還沒有新的叫貨單', `${SHOP}傳來的時候，打開就能回覆。`]
       const bad = s.done.receive ? E.each((k) => (P[k].by === 'sup' ? E.arrive(s, k) - E.good(s, k) : 0)) : null
-      return [s.done.receive ? '等月底結帳' : `等${SHOP}點收`, `${bad && cnt(bad) ? `你送的貨裡，${qt(bad)}壞了或少了，沒有算進來。有問題可以直接問${SHOP}。` : ''}貨款 ${$(E.supPay(s, 'sup'))}，預計月底匯給你。`]
+      return [s.done.receive ? '等下個月初結帳' : `等${SHOP}點收`, `${bad && cnt(bad) ? `你送的貨裡，${qt(bad)}壞了或少了，沒有算進來。有問題可以直接問${SHOP}。` : ''}貨款 ${$(E.supPay(s, 'sup'))}，預計下個月初匯給你。`]
     }
     const w = `在等${WAIT[b.id]}`
     if (r === 'host' && b.id === 'fixmiss') return ['先在總部等一下', `總部正在找少的那份${P[missK(s)].s}，補好會出現在這裡。`]
     if (r === 'host' && !s.done.open) return ['還沒有新的團', '總部開新團的時候，會出現在這裡。']
-    if (fin) return [w, `${s.done.remitok ? `你匯回的 ${$(E.cashOf(s, 'h'))}，總部已確認。` : ''}你賺的 ${$(E.hostPay(s, 'h'))}，預計月底匯給你。`]
+    if (fin) return [w, `${s.done.remitok ? `你匯回的 ${$(E.cashOf(s, 'h'))}，總部已確認。` : ''}你賺的 ${$(E.hostPay(s, 'h'))}，預計下個月初匯給你。`]
     if (r === 'hq' && s.done.reply && !s.done.receive && (s.sup.a < E.boxes(s, 'a') || s.sup.b < E.boxes(s, 'b'))) return ['山頂牧場的貨不夠', `${['a', 'b'].filter((k) => s.sup[k] < E.boxes(s, k)).map((k) => `${P[k].s}少 ${E.boxes(s, k) - s.sup[k]} 箱`).join('、')}。貨到點收後，再一起決定怎麼分。${w}。`]
     return [w, '你可以先去忙，輪到你的時候會放在這裡。']
   }
@@ -324,7 +324,7 @@
   const earnLine = (s) => KS.filter((k) => E.paidQ(s, 'h')[k]).map((k) => `${P[k].s} ${E.paidQ(s, 'h')[k]}×${P[k].share}`).join('，')
   const stock = (s) => { const l = E.ledger(s); return `<table class="grid"><thead><tr><th></th>${KS.map((k) => `<th scope="col">${P[k].s}</th>`).join('')}</tr></thead><tbody>${[['進來好的', 'inQ'], ['發出去', 'outQ'], ['留在你這', 'keep']].map(([t, k]) => `<tr><th scope="row">${t}</th>${KS.map((x) => `<td>${l[k][x]}</td>`).join('')}</tr>`).join('')}</tbody></table>` }
 
-  const jump = (a, b) => { const d = b.at[0] - E.BEATS.find((x) => x.id === a).at[0]; return b.id === 'payout' ? '到了月底，' : d > 1 ? `過了 ${d} 天，` : d === 1 ? '隔天，' : '' }
+  const jump = (a, b) => { const d = b.at[0] - E.BEATS.find((x) => x.id === a).at[0]; return b.id === 'payout' ? '到了下個月初，' : d > 1 ? `過了 ${d} 天，` : d === 1 ? '隔天，' : '' }
   function result(s) {
     const [t, d, l] = B[s.last].res(s); const b = E.cur(s)
     const same = b && b.role === s.role
@@ -381,8 +381,8 @@
       h = s.done.receive && !s.done.hand ? note(`點收好的有${KS.map((k) => `${P[k].s} ${u(k, E.good(s, k))}`).join('、')}，還沒裝箱給團主。`) : !s.done.receive ? note(s.done.order ? `${s.done.ship ? '貨到了，等你點收。' : '貨還沒到。'}你叫了${KS.map((k) => `${P[k].s} ${E.boxes(s, k)} 箱`).join('、')}。` : '還沒叫貨。') : `${stock(s)}${note(s.done.claim && E.yaGoods(s) ? '雅婷沒拿的貨收回來了，所以發出去的變少，留在你這的變多。' : `「發出去」是分給三位團主的數量。${E.packed(s) && E.yaGoods(s) ? '雅婷沒拿的，等你收回來再算。' : ''}`)}`
     } else if (s.sheet === 'earn') {
       if (s.role === 'hq') { t = '這檔賺多少'; h = !s.done.join ? note('肋排每賣 1 片，你留 160 元；雞腿 90 元；燒賣 60 元。') : rows(row('大家一共付', $(l.paid)), row('付給供應商', $(l.sup + l.chun), supWhy(s)), row('付給團主', $(l.hosts)), row(s.done.payout ? '你留下' : '算起來你留下', $(l.hq))) + why(hqWhy(s), '已經算進去的') + (s.done.payout ? '' : note('先照現在的數量算，有退貨、少貨會再變。')) }
-      if (s.role === 'host') { t = '我賺多少'; const q = s.done.share ? E.paidQ(s, 'h') : E.each(() => 0); h = rows(...KS.map((k) => row(P[k].s, q[k] ? $(q[k] * P[k].share) : '還沒有', `${q[k] ? `${u(k, q[k])}，` : ''}每${P[k].u} ${P[k].share} 元`)), row(s.done.payout ? '這檔一共' : '目前算起來', $(s.done.share ? E.hostPay(s, 'h') : 0))) + why(hostWhy(s), '沒算進來的') + note(s.done.payout ? '已經匯給你了。' : '顧客拿到貨才算數，預計月底匯給你。') }
-      if (s.role === 'sup') { t = '什麼時候拿到貨款'; h = s.done.reply ? rows(row('這張單', $(l.sup)), row('什麼時候', s.done.payout ? '已經匯了' : '預計月底')) : note(`${SHOP}點收後，月底結帳時匯給你。`) }
+      if (s.role === 'host') { t = '我賺多少'; const q = s.done.share ? E.paidQ(s, 'h') : E.each(() => 0); h = rows(...KS.map((k) => row(P[k].s, q[k] ? $(q[k] * P[k].share) : '還沒有', `${q[k] ? `${u(k, q[k])}，` : ''}每${P[k].u} ${P[k].share} 元`)), row(s.done.payout ? '這檔一共' : '目前算起來', $(s.done.share ? E.hostPay(s, 'h') : 0))) + why(hostWhy(s), '沒算進來的') + note(s.done.payout ? '已經匯給你了。' : '顧客拿到貨才算數，預計下個月初匯給你。') }
+      if (s.role === 'sup') { t = '什麼時候拿到貨款'; h = s.done.reply ? rows(row('這張單', $(l.sup)), row('什麼時候', s.done.payout ? '已經匯了' : '預計下個月初')) : note(`${SHOP}點收後，下個月初結帳時匯給你。`) }
     } else if (s.sheet === 'cancel') {
       const g = cnt(E.mine(s))
       t = s.done.redeem && g ? '東西有問題怎麼辦' : '想取消怎麼辦'
@@ -392,7 +392,7 @@
       const c = E.cur(s)
       h = `<ol class="legs">${E.plan(s).map((b) => `<li class="${s.done[b.id] ? 'on' : c && c.id === b.id ? 'now' : ''}"><b>${b.role === s.role ? '你' : NAME[b.role]}</b>${b.t}${c && c.id === b.id ? '<em>現在</em>' : ''}</li>`).join('')}</ol>`
     }
-    return `<div class="sheet" role="dialog" aria-modal="true" aria-label="${t}"><button class="veil" data-act="closesheet" aria-label="關閉"></button><div class="panel"><h2 tabindex="-1">${t}</h2><div class="scroll">${h}</div><button class="btn ghost" data-act="closesheet">看完了</button></div></div>`
+    return sheetBox(t, h)
   }
   /* 另外兩位團主的客人：總部只看得到付款和有沒有分到，發貨細節照整團快轉 */
   function other(s, x, g) {
@@ -405,5 +405,8 @@
     const h = s.view === 'result' && s.last ? result(s) : s.view === 'task' && b && b.role === s.role ? B[b.id].task(s) : home(s)
     return h + (s.sheet ? sheet(s) : '')
   }
-  return { render, B, WAIT, NAME, INTRO, news, qr }
+  /* 給其他段落共用的零件 */
+  const sheetBox = (t, h) => `<div class="sheet" role="dialog" aria-modal="true" aria-label="${t}"><button class="veil" data-act="closesheet" aria-label="關閉"></button><div class="panel"><h2 tabindex="-1">${t}</h2><div class="scroll">${h}</div><button class="btn ghost" data-act="closesheet">看完了</button></div></div>`
+  const ui = { I, attr, big, alt, row, rows, note, sec, photo, page, tick, warn, list, todo, hero, num, fakepay, sheet: sheetBox, $, m, qr, SHOP }
+  return { render, B, WAIT, NAME, INTRO, news, qr, ui }
 })
